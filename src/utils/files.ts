@@ -7,6 +7,8 @@ export const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'www.gprotab.net',
   'guitarprotabs.org',
   'www.guitarprotabs.org',
+  'gtptabs.com',
+  'www.gtptabs.com',
 ]);
 
 /**

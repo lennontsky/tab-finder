@@ -111,3 +111,20 @@ export async function openInTuxGuitar(
   await spawnDetached('xdg-open', [filePath]);
   return { openedWith: 'system-default' };
 }
+
+/**
+ * Opens a local folder in the operating system's file explorer.
+ */
+export async function openFolderInOS(dirPath: string): Promise<void> {
+  if (process.platform === 'win32') {
+    await spawnDetached('explorer.exe', [dirPath]);
+    return;
+  }
+
+  if (process.platform === 'darwin') {
+    await spawnDetached('open', [dirPath]);
+    return;
+  }
+
+  await spawnDetached('xdg-open', [dirPath]);
+}

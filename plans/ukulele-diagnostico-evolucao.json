@@ -1,0 +1,244 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "ukulele-diagnostico-evolucao",
+  "order": 6,
+  "name": "Ukulele: Destravando Gaps & Repertório",
+  "instrument": "Ukulele",
+  "accent": "amber",
+  "searchArtist": "",
+  "externalLinks": [
+    "cifraclub",
+    "ultimate-guitar",
+    "songsterr"
+  ],
+  "tip": {
+    "title": "Dicas de Treino — Diagnóstico de Gaps no Ukulele",
+    "body": "Use os níveis como termômetro: se uma música sair fácil no ritmo mas travar na troca de acorde ou no som abafado, você achou um gap. Pratique com metrônomo (ou TuxGuitar em 75%), preste atenção se a mão direita está relaxada e tente identificar a tônica e a função dos acordes em vez de apenas decorar o desenho."
+  },
+  "levels": {
+    "1": "Nível 1: Mão Direita, Percussão e Controle de Tempo",
+    "2": "Nível 2: Pestanas, Formas Móveis e Sair da 3ª Casa",
+    "3": "Nível 3: Dedilhado (Fingerstyle) e Independência dos Dedos",
+    "4": "Nível 4: Suingue Brasileiro, Síncope e Bossa/Samba",
+    "5": "Nível 5: Harmonia Avançada, Inversões e Dinâmica",
+    "6": "Nível 6: Chord Melody, Campanella e Arranjo Solo"
+  },
+  "songs": [
+    {
+      "id": "uke-house-of-gold",
+      "level": 1,
+      "title": "House of Gold",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Controle de andamento acelerado sem correr, acentuação na mão direita e transição limpa entre acordes."
+    },
+    {
+      "id": "uke-we-dont-believe-whats-on-tv",
+      "level": 1,
+      "title": "We Don't Believe What's on TV",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Chunking (abafamento percussivo), energia constante e contraste de dinâmica entre verso e refrão."
+    },
+    {
+      "id": "uke-i-will",
+      "level": 1,
+      "title": "I Will",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Leveza na palhetada/dedos, pulso firme e fluidez em trocas rápidas de acordes maiores e menores."
+    },
+    {
+      "id": "uke-exagerado",
+      "level": 1,
+      "title": "Exagerado",
+      "artist": "Cazuza",
+      "metaLabel": "Artista",
+      "meta": "Cazuza",
+      "training": "Sair da batida padrão de ukulele usando levada pop-rock firme e acentos rítmicos claros."
+    },
+    {
+      "id": "uke-the-judge",
+      "level": 2,
+      "title": "The Judge",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Pestanas rápidas, mudança de clima rítmico no meio da música e controle de abafamento."
+    },
+    {
+      "id": "uke-space-oddity",
+      "level": 2,
+      "title": "Space Oddity",
+      "artist": "David Bowie",
+      "metaLabel": "Artista",
+      "meta": "David Bowie",
+      "training": "Sequência extensa de acordes, uso de pestanas e transições harmônicas fora do óbvio."
+    },
+    {
+      "id": "uke-wish-you-were-here",
+      "level": 2,
+      "title": "Wish You Were Here",
+      "artist": "Pink Floyd",
+      "metaLabel": "Artista",
+      "meta": "Pink Floyd",
+      "training": "Integrar melodia em tablatura com acordes abertos, usando hammer-ons e slides limpos."
+    },
+    {
+      "id": "uke-o-leaozinho",
+      "level": 2,
+      "title": "O Leãozinho",
+      "artist": "Caetano Veloso",
+      "metaLabel": "Artista",
+      "meta": "Caetano Veloso",
+      "training": "Pestanas suaves e acordes com sétima sem deixar cordas trastejando ou abafadas."
+    },
+    {
+      "id": "uke-blackbird",
+      "level": 3,
+      "title": "Blackbird",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Dedilhado com pinçamento simultâneo e movimentação horizontal por todo o braço do ukulele."
+    },
+    {
+      "id": "uke-here-comes-the-sun",
+      "level": 3,
+      "title": "Here Comes the Sun",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Arpejos misturados com a melodia principal e precisão rítmica nas mudanças de compasso da ponte."
+    },
+    {
+      "id": "uke-screen",
+      "level": 3,
+      "title": "Screen",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Alternância fluida entre dedilhado delicado nos versos e batida cheia nos refrões."
+    },
+    {
+      "id": "uke-aquarela",
+      "level": 3,
+      "title": "Aquarela",
+      "artist": "Toquinho",
+      "metaLabel": "Artista",
+      "meta": "Toquinho",
+      "training": "Independência dos dedos da mão direita (P-I-M-A) mantendo arpejo contínuo e uniforme."
+    },
+    {
+      "id": "uke-garota-de-ipanema",
+      "level": 4,
+      "title": "Garota de Ipanema",
+      "artist": "Tom Jobim",
+      "metaLabel": "Artista",
+      "meta": "Tom Jobim",
+      "training": "Levada clássica de Bossa Nova, síncope de mão direita e acordes com 7M, 9 e 13."
+    },
+    {
+      "id": "uke-chega-de-saudade",
+      "level": 4,
+      "title": "Chega de Saudade",
+      "artist": "João Gilberto",
+      "metaLabel": "Artista",
+      "meta": "João Gilberto",
+      "training": "Cadências II-V-I, condução de vozes nos acordes e mudança de modo maior para menor."
+    },
+    {
+      "id": "uke-mas-que-nada",
+      "level": 4,
+      "title": "Mas Que Nada",
+      "artist": "Jorge Ben Jor",
+      "metaLabel": "Artista",
+      "meta": "Jorge Ben Jor",
+      "training": "Batida percussiva de samba-rock, abafamentos com a mão esquerda e suingue constante."
+    },
+    {
+      "id": "uke-sampa",
+      "level": 4,
+      "title": "Sampa",
+      "artist": "Caetano Veloso",
+      "metaLabel": "Artista",
+      "meta": "Caetano Veloso",
+      "training": "Encadeamento harmônico rico de MPB com acordes diminutos e preparações."
+    },
+    {
+      "id": "uke-something",
+      "level": 5,
+      "title": "Something",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Linha cromática descendente dentro dos acordes, inversões e modulação de tom na ponte."
+    },
+    {
+      "id": "uke-life-on-mars",
+      "level": 5,
+      "title": "Life on Mars?",
+      "artist": "David Bowie",
+      "metaLabel": "Artista",
+      "meta": "David Bowie",
+      "training": "Harmonia avançada: empréstimo modal, acordes diminutos e inversões pelo braço."
+    },
+    {
+      "id": "uke-me-and-bobby-mcgee",
+      "level": 5,
+      "title": "Me and Bobby McGee",
+      "artist": "Janis Joplin",
+      "metaLabel": "Artista",
+      "meta": "Janis Joplin",
+      "training": "Dinâmica crescente do folk calmo ao blues-rock intenso e transposição de tom no final."
+    },
+    {
+      "id": "uke-paladin-strait",
+      "level": 5,
+      "title": "Paladin Strait",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Controle expressivo de dinâmica longa, dedilhado atmosférico e sonoridade limpa."
+    },
+    {
+      "id": "uke-yesterday",
+      "level": 6,
+      "title": "Yesterday",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Porta de entrada para Chord Melody: sustentar a melodia na corda A enquanto monta os acordes."
+    },
+    {
+      "id": "uke-breathe-in-the-air",
+      "level": 6,
+      "title": "Breathe (In the Air)",
+      "artist": "Pink Floyd",
+      "metaLabel": "Artista",
+      "meta": "Pink Floyd",
+      "training": "Texturas espaciais, acordes estendidos e fraseado melódico integrado à harmonia."
+    },
+    {
+      "id": "uke-aguas-de-marco",
+      "level": 6,
+      "title": "Águas de Março",
+      "artist": "Tom Jobim",
+      "metaLabel": "Artista",
+      "meta": "Tom Jobim",
+      "training": "Controle total de inversões com linha descendente contínua e precisão rítmica implacável."
+    },
+    {
+      "id": "uke-while-my-guitar-gently-weeps",
+      "level": 6,
+      "title": "While My Guitar Gently Weeps",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Arranjo solo completo (Chord Melody + campanella + dinâmica intensa no estilo Jake Shimabukuro)."
+    }
+  ]
+}

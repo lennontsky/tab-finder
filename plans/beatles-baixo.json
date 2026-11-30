@@ -1,0 +1,38 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "beatles",
+  "order": 1,
+  "name": "The Beatles",
+  "instrument": "Baixo",
+  "accent": "emerald",
+  "searchArtist": "The Beatles",
+  "externalLinks": ["songsterr", "ultimate-guitar"],
+  "tip": {
+    "title": "Dicas de Treino — Baixo no TuxGuitar",
+    "body": "Pressione F9 para abrir o Modo de Reprodução, reduza para 75% e marque Loop nos compassos difíceis. Assim que decorar a linha, mute a faixa do baixo no mixer para tocar segurando o groove só com a bateria."
+  },
+  "levels": {
+    "1": "Nível 1: Pegada, Tempo e Resistência",
+    "2": "Nível 2: Groove, Slides e Riffs Clássicos",
+    "3": "Nível 3: O Baixo Melódico do Paul",
+    "4": "Nível 4: A Meta e as Obras-Primas"
+  },
+  "songs": [
+    { "id": "b-1", "level": 1, "title": "Love Me Do", "metaLabel": "Álbum", "meta": "Please Please Me", "training": "Tônicas simples e consistência rítmica." },
+    { "id": "b-2", "level": 1, "title": "Let It Be", "metaLabel": "Álbum", "meta": "Let It Be", "training": "Notas longas, sustentação e pequenas passagens entre acordes." },
+    { "id": "b-3", "level": 1, "title": "Get Back", "metaLabel": "Álbum", "meta": "Let It Be", "training": "Resistência na mão direita tocando colcheias constantes." },
+    { "id": "b-4", "level": 1, "title": "Don't Let Me Down", "metaLabel": "Álbum", "meta": "Single", "training": "Espaço, dinâmica e saber a hora exata de mutar a corda." },
+    { "id": "b-5", "level": 2, "title": "Come Together", "metaLabel": "Álbum", "meta": "Abbey Road", "training": "Slides longos, hammer-ons e controle de silêncio no groove." },
+    { "id": "b-6", "level": 2, "title": "Day Tripper", "metaLabel": "Álbum", "meta": "Single", "training": "Agilidade e abertura de dedos na mão esquerda no riff principal." },
+    { "id": "b-7", "level": 2, "title": "Drive My Car", "metaLabel": "Álbum", "meta": "Rubber Soul", "training": "Suingue, síncope e encaixe direto com o bumbo da bateria." },
+    { "id": "b-8", "level": 2, "title": "Eight Days a Week", "metaLabel": "Álbum", "meta": "Beatles for Sale", "training": "Primeiros passos em condução estilo walking bass." },
+    { "id": "b-9", "level": 3, "title": "Octopus's Garden", "metaLabel": "Álbum", "meta": "Abbey Road", "training": "Condução animada com frases melódicas bem desenhadas." },
+    { "id": "b-10", "level": 3, "title": "All My Loving", "metaLabel": "Álbum", "meta": "With the Beatles", "training": "Walking bass ininterrupto do início ao fim (ótimo para coordenação)." },
+    { "id": "b-11", "level": 3, "title": "Taxman", "metaLabel": "Álbum", "meta": "Revolver", "training": "Pegada mais agressiva e fraseado sincopado." },
+    { "id": "b-12", "level": 3, "title": "With a Little Help from My Friends", "metaLabel": "Álbum", "meta": "Sgt. Pepper's", "training": "Notas mais agudas no braço e baixo \"cantando\" em contraponto à voz." },
+    { "id": "b-13", "level": 4, "title": "I Want You (She's So Heavy)", "metaLabel": "Álbum", "meta": "Abbey Road", "training": "Peso em 6/8 + arpejos rápidos nos versos (meta principal!)." },
+    { "id": "b-14", "level": 4, "title": "Something", "metaLabel": "Álbum", "meta": "Abbey Road", "training": "Expressividade, dinâmica e independência total da linha vocal." },
+    { "id": "b-15", "level": 4, "title": "Hey Bulldog", "metaLabel": "Álbum", "meta": "Yellow Submarine", "training": "Riff veloz e trocas rápidas pelo braço inteiro." },
+    { "id": "b-16", "level": 4, "title": "Rain", "metaLabel": "Álbum", "meta": "Single", "training": "Baixo bem alto na mix, rápido e cheio de ornamentos agudos." }
+  ]
+}

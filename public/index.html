@@ -1,876 +1,552 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tab Finder — Estudo de Baixo & TuxGuitar</title>
+  <title>Tab Finder — Trilha de Estudos &amp; TuxGuitar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root {
-      --bg: #0b0f17;
-      --panel: #121826;
-      --panel-hover: #182032;
-      --border: #232d42;
-      --text: #e6edf7;
-      --muted: #93a1b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --bass-bg: rgba(16, 185, 129, 0.14);
-      --bass-border: rgba(16, 185, 129, 0.45);
-      --bass-text: #34d399;
-      --warn-bg: rgba(245, 158, 11, 0.12);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fbbf24;
-      --err-bg: rgba(239, 68, 68, 0.14);
-      --err-border: rgba(239, 68, 68, 0.4);
-      --err-text: #f87171;
-      --radius: 12px;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #131b2e 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.75rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .pill-local {
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--muted);
-    }
-
-    .search-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .search-form {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      flex: 1;
-      min-width: 220px;
-      background: #0a0e16;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      padding: 12px 14px;
-      font-size: 0.98rem;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      border: 1px solid var(--border);
-      background: #1a2234;
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
-    }
-
-    .btn:hover:not(:disabled) {
-      background: #232e46;
-      border-color: #36476a;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #06121e;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-bass {
-      background: var(--bass-bg);
-      border-color: var(--bass-border);
-      color: var(--bass-text);
-    }
-
-    .btn-bass:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.24);
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    .search-toolbar {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .quick-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .chip-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .chip {
-      background: #0d1320;
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
-    .chip:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .toggle-bass {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      color: var(--text);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .providers-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .provider-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      border: 1px solid var(--border);
-      background: var(--panel);
-    }
-
-    .provider-pill.ok {
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-
-    .provider-pill.warn {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: var(--warn-text);
-    }
-
-    .provider-pill.err {
-      background: var(--err-bg);
-      border-color: var(--err-border);
-      color: var(--err-text);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 26px 0 12px;
-    }
-
-    .section-header h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      letter-spacing: -0.01em;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .card:hover {
-      background: var(--panel-hover);
-      border-color: #303d59;
-    }
-
-    .card.has-bass {
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .card-top {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-    }
-
-    .badge-guitarprotabs {
-      background: rgba(56, 189, 248, 0.15);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
-    }
-
-    .badge-gprotab {
-      background: rgba(168, 85, 247, 0.15);
-      border-color: rgba(168, 85, 247, 0.35);
-      color: #d8b4fe;
-    }
-
-    .badge-songsterr {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fcd34d;
-    }
-
-    .badge-bass {
-      background: var(--bass-bg);
-      border-color: var(--bass-border);
-      color: var(--bass-text);
-    }
-
-    .badge-format {
-      background: rgba(148, 163, 184, 0.12);
-      border-color: rgba(148, 163, 184, 0.25);
-      color: #cbd5e1;
-    }
-
-    .card-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .card-artist {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .card-instruments {
-      font-size: 0.79rem;
-      color: var(--muted);
-    }
-
-    .card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .library-panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-    }
-
-    .library-empty {
-      padding: 24px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .library-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .library-item {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .library-item:last-child {
-      border-bottom: none;
-    }
-
-    .library-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 200px;
-    }
-
-    .library-name {
-      font-weight: 600;
-      font-size: 0.92rem;
-      word-break: break-all;
-    }
-
-    .library-meta {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .empty-state {
-      background: var(--panel);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      text-align: center;
-      color: var(--muted);
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      max-width: 380px;
-      background: #162033;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-      opacity: 0;
-      transform: translateY(10px);
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 50;
-    }
-
-    .toast.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .toast.success {
-      border-color: var(--bass-border);
-    }
-
-    .toast.error {
-      border-color: var(--err-border);
-    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>🎸 Tab Finder</h1>
-        <p>Busque tablaturas Guitar Pro (.gp / .gp3 / .gp4 / .gp5 / .gpx) para estudar baixo no TuxGuitar</p>
-      </div>
-      <span class="pill-local">100% Local · Pasta ./tabs</span>
-    </header>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
 
-    <section class="search-box">
-      <form id="search-form" class="search-form">
-        <input
-          id="search-input"
-          class="search-input"
-          type="text"
-          placeholder="Ex: Beatles Come Together, Beatles I Want You, Jaco Pastorius..."
-          autocomplete="off"
-          required
-        />
-        <button id="search-btn" class="btn btn-primary" type="submit">Buscar Tabs</button>
-      </form>
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-      <div class="search-toolbar">
-        <div class="quick-chips">
-          <span class="chip-label">Sugestões:</span>
-          <button class="chip" type="button" data-query="Beatles Come Together">Beatles Come Together</button>
-          <button class="chip" type="button" data-query="Beatles I Want You">Beatles I Want You</button>
-          <button class="chip" type="button" data-query="Beatles Something">Beatles Something</button>
+  <header class="border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-zinc-900 border border-zinc-800 text-xl shadow-sm">🎸</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+              Tab Finder
+            </h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+              100% Local · TuxGuitar
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+            Trilha progressiva de <span class="text-zinc-200 font-medium">Baixo &amp; Ukulele</span> integrada à busca e abertura direta de tabs <code class="text-zinc-300">.gp*</code>.
+          </p>
         </div>
 
-        <label class="toggle-bass">
-          <input id="only-bass-toggle" type="checkbox" />
-          Somente com faixa de Baixo confirmada
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="open-plan-modal-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer" title="Importar ou criar um novo plano JSON em ./plans/">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Importar Plano
+          </button>
+          <button id="open-add-modal-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-100 text-zinc-950 hover:bg-white transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Nova Música
+          </button>
+          <button id="export-backup-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 hover:text-white transition cursor-pointer" title="Exportar backup do seu progresso em JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+            Exportar Backup
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 hover:text-white transition cursor-pointer" title="Importar backup do seu progresso em JSON">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12"/></svg>
+            Importar Backup
+            <input type="file" id="import-input" accept="application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Main Navigation Tabs -->
+      <nav aria-label="Navegação principal" class="mt-4 flex flex-wrap items-center gap-2">
+        <button type="button" data-nav-view="home" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">
+          Início
+        </button>
+        <button type="button" data-nav-view="tracker" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">
+          Trilha de Estudos
+        </button>
+        <button type="button" data-nav-view="search" class="nav-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">
+          Buscar Tabs
+        </button>
+        <button type="button" data-nav-view="library" class="nav-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer">
+          <span>Minha Biblioteca</span>
+          <span id="nav-library-count" class="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-800 text-zinc-200">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-6">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="flex flex-col gap-6">
+      <!-- Overall Progress Card -->
+      <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Progresso Geral da Trilha</h2>
+            <p class="text-xs text-zinc-400">Clique em uma playlist para continuar seus estudos ou abrir uma tab no TuxGuitar.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs sm:text-sm">
+            <span id="home-global-stats" class="text-zinc-400">0/48 dominadas</span>
+            <span id="home-global-percent" class="font-bold text-white">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden flex">
+          <div id="home-bar-mastered" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+          <div id="home-bar-practicing" class="h-full bg-zinc-500/50 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="home-playlists-summary" class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Quick Tab Search Bar -->
+      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4">
+        <form id="home-quick-search-form" class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input
+              id="home-quick-search-input"
+              type="text"
+              placeholder="Buscar nova tablatura .gp (ex: Beatles Come Together, Jumpsuit)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500 transition"
+            />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-sky-500 text-zinc-950 hover:bg-sky-400 transition cursor-pointer">
+            Buscar Tab Online
+          </button>
+        </form>
+      </div>
+
+      <!-- Studying Now + Recent Tabs -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Estudando Agora</h2>
+              <p class="text-xs text-zinc-400">Músicas marcadas como "Praticando" na sua trilha</p>
+            </div>
+            <button type="button" data-nav-view="tracker" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              Ver trilha completa →
+            </button>
+          </div>
+          <div id="home-studying-list" class="flex flex-col gap-2.5"></div>
+        </div>
+
+        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Tabs Recentes</h2>
+              <p class="text-xs text-zinc-400">Arquivos baixados em <code class="text-zinc-300">./tabs/</code> prontos para o TuxGuitar</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="home-open-folder-btn" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition cursor-pointer">
+                Abrir pasta
+              </button>
+              <button type="button" data-nav-view="library" class="text-xs font-medium text-sky-400 hover:text-sky-300 cursor-pointer">
+                Ver todas →
+              </button>
+            </div>
+          </div>
+          <div id="home-recent-tabs-list" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRACKER ==================== -->
+    <section id="view-tracker" class="hidden flex-col gap-6">
+      <!-- Overall Progress -->
+      <div class="bg-zinc-900/80 border border-zinc-800/80 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span class="font-semibold text-zinc-300">Progresso Geral da Trilha</span>
+          <div class="flex items-center gap-3">
+            <span id="global-stats-text" class="text-zinc-400">0/48 dominadas</span>
+            <span id="global-percent-text" class="font-bold text-white">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden flex">
+          <div id="global-bar-mastered" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+          <div id="global-bar-practicing" class="h-full bg-zinc-500/50 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Playlist Tabs Header & Grid -->
+      <div class="flex flex-wrap items-center justify-between gap-2 -mb-3">
+        <div class="text-xs text-zinc-400">
+          Planos carregados de <code class="text-zinc-300">./plans/*.json</code>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="reload-plans-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 hover:text-white transition cursor-pointer">
+            ↻ Recarregar planos
+          </button>
+          <button id="tracker-import-plan-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition cursor-pointer">
+            + Importar Plano JSON
+          </button>
+        </div>
+      </div>
+
+      <div id="plan-errors-banner" class="hidden rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-xs text-amber-200"></div>
+
+      <section id="tracker-playlists-grid" aria-label="Planos de Estudo" class="grid grid-cols-1 md:grid-cols-3 gap-3"></section>
+
+      <!-- Filters Bar -->
+      <section class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input
+            id="tracker-search-input"
+            type="text"
+            placeholder="Buscar por música, álbum, artista ou técnica..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-1.5">
+            <label for="level-filter" class="text-xs text-zinc-400 font-medium">Nível:</label>
+            <select id="level-filter" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
+              <option value="all">Todos os níveis</option>
+              <option value="1">Nível 1</option>
+              <option value="2">Nível 2</option>
+              <option value="3">Nível 3</option>
+              <option value="4">Nível 4</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="status-filter" class="text-xs text-zinc-400 font-medium">Status:</label>
+            <select id="status-filter" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
+              <option value="all">Todos</option>
+              <option value="todo">A estudar</option>
+              <option value="practicing">Praticando</option>
+              <option value="mastered">Dominada</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="tab-file-filter" class="text-xs text-zinc-400 font-medium">Arquivo .gp:</label>
+            <select id="tab-file-filter" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
+              <option value="all">Todas</option>
+              <option value="has-tab">Com tab baixada</option>
+              <option value="no-tab">Sem tab</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div id="songs-container" class="flex flex-col gap-6"></div>
+      <div id="tips-container"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: SEARCH TABS ==================== -->
+    <section id="view-search" class="hidden flex-col gap-5">
+      <div id="linking-banner" class="hidden rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs sm:text-sm">
+          <span class="font-bold text-emerald-300">Vínculo ativo:</span>
+          <span id="linking-banner-text" class="text-zinc-200"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-emerald-300 border border-emerald-500/35 hover:bg-zinc-800 transition cursor-pointer" title="Importar arquivo .gp/.gp3/.gp4/.gp5/.gpx já baixado no computador e vincular">
+            📂 Importar .gp local
+            <input id="search-upload-gp-input" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx" class="hidden" />
+          </label>
+          <button id="back-to-tracker-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-900 text-zinc-200 border border-zinc-700 hover:bg-zinc-800 transition cursor-pointer">
+            Voltar à Trilha
+          </button>
+          <button id="cancel-linking-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+            Cancelar vínculo
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+        <form id="tab-search-form" class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="tab-search-input"
+            type="text"
+            placeholder="Ex: Beatles Come Together, Beatles I Want You, Twenty One Pilots Jumpsuit..."
+            autocomplete="off"
+            required
+            class="flex-1 px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-sky-500 transition"
+          />
+          <button id="tab-search-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-sky-500 text-zinc-950 hover:bg-sky-400 disabled:opacity-50 transition cursor-pointer">
+            Buscar Tabs
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-zinc-400">Sugestões:</span>
+            <button type="button" data-quick-query="Beatles Come Together" class="quick-chip px-2.5 py-1 rounded-full text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 hover:border-sky-500 hover:text-white transition cursor-pointer">Beatles Come Together</button>
+            <button type="button" data-quick-query="Beatles I Want You" class="quick-chip px-2.5 py-1 rounded-full text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 hover:border-sky-500 hover:text-white transition cursor-pointer">Beatles I Want You</button>
+            <button type="button" data-quick-query="Twenty One Pilots Jumpsuit" class="quick-chip px-2.5 py-1 rounded-full text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 hover:border-sky-500 hover:text-white transition cursor-pointer">Twenty One Pilots Jumpsuit</button>
+            <button type="button" data-quick-query="Beatles Something" class="quick-chip px-2.5 py-1 rounded-full text-xs bg-zinc-950 border border-zinc-800 text-zinc-300 hover:border-sky-500 hover:text-white transition cursor-pointer">Beatles Something</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-200 cursor-pointer select-none">
+              <input id="only-downloadable-toggle" type="checkbox" class="rounded border-zinc-700 bg-zinc-950 text-sky-500 focus:ring-sky-500" />
+              Somente baixáveis (.gp pro TuxGuitar)
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm text-zinc-200 cursor-pointer select-none">
+              <input id="include-unknown-instruments-toggle" type="checkbox" checked class="rounded border-zinc-700 bg-zinc-950 text-emerald-500 focus:ring-emerald-500" />
+              Incluir faixas não listadas (GProTab)
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-zinc-800/70 flex flex-wrap items-center gap-2">
+          <span class="text-xs text-zinc-400">Instrumento:</span>
+          <div id="instrument-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <div id="providers-bar" class="hidden flex-wrap gap-2.5"></div>
+
+      <div id="no-downloadable-hint" class="hidden rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-200">
+          Nenhum arquivo <code class="text-amber-100">.gp</code> direto encontrado nos portais abertos para esta música. Se você baixar o <code class="text-amber-100">.gp5/.gpx</code> manualmente (ex.: do Ultimate Guitar no navegador), importe aqui direto para <code class="text-amber-100">./tabs/</code>:
+        </div>
+        <label class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-400 text-zinc-950 hover:bg-amber-300 transition cursor-pointer">
+          📂 Importar .gp do computador
+          <input id="hint-upload-gp-input" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx" class="hidden" />
         </label>
       </div>
-    </section>
 
-    <div id="providers-bar" class="providers-bar" hidden></div>
-
-    <section>
-      <div class="section-header">
-        <h2>Resultados da Busca</h2>
-        <span id="results-count" class="muted">Faça uma busca para começar</span>
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base sm:text-lg font-bold text-white">Resultados da Busca</h2>
+        <span id="results-count" class="text-xs text-zinc-400">Faça uma busca para começar</span>
       </div>
-      <div id="results-container" class="empty-state">
-        Digite o nome do artista ou música acima (ex.: <strong>Beatles Come Together</strong>) para buscar tablaturas gratuitas.
+
+      <div id="results-container" class="bg-zinc-900/50 border border-dashed border-zinc-800 rounded-2xl p-8 text-center text-sm text-zinc-400">
+        Digite o nome do artista ou música acima (ex.: <strong class="text-zinc-200">Beatles Come Together</strong>) para buscar e baixar arquivos <code class="text-zinc-300">.gp*</code>.
       </div>
     </section>
 
-    <section>
-      <div class="section-header">
+    <!-- ==================== VIEW 4: LIBRARY ==================== -->
+    <section id="view-library" class="hidden flex-col gap-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2>Minha Biblioteca Local</h2>
-          <span id="library-path" class="muted">Carregando pasta ./tabs...</span>
+          <h2 class="text-lg font-bold text-white">Minha Biblioteca Local</h2>
+          <p id="library-path" class="text-xs text-zinc-400 mt-0.5">Carregando pasta ./tabs...</p>
         </div>
-        <button id="refresh-library-btn" class="btn btn-sm" type="button">Atualizar</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer">
+            + Importar .gp
+            <input id="library-upload-gp-input" type="file" accept=".gp,.gp3,.gp4,.gp5,.gpx" class="hidden" />
+          </label>
+          <button id="library-open-folder-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition cursor-pointer">
+            Abrir pasta ./tabs
+          </button>
+          <button id="refresh-library-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-zinc-900 text-zinc-200 border border-zinc-800 hover:bg-zinc-800 transition cursor-pointer">
+            Atualizar
+          </button>
+        </div>
       </div>
-      <div id="library-container" class="library-panel">
-        <div class="library-empty">Carregando arquivos locais...</div>
+
+      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-md">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          <input
+            id="library-search-input"
+            type="text"
+            placeholder="Filtrar arquivos baixados por nome ou música vinculada..."
+            class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition"
+          />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="library-sort" class="text-xs text-zinc-400 font-medium">Ordenar:</label>
+          <select id="library-sort" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
+            <option value="recent">Mais recentes</option>
+            <option value="name">Nome (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="library-container" class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl overflow-hidden">
+        <div class="p-8 text-center text-sm text-zinc-400">Carregando arquivos locais...</div>
       </div>
     </section>
+  </main>
+
+  <!-- Modal: Add Custom Song -->
+  <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-white">Adicionar Nova Música</h3>
+        <button id="close-add-modal-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="add-song-form" class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="new-song-tab" class="block text-xs font-medium text-zinc-400 mb-1">Plano / Trilha</label>
+            <select id="new-song-tab" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-zinc-600"></select>
+          </div>
+          <div>
+            <label for="new-song-level" class="block text-xs font-medium text-zinc-400 mb-1">Nível</label>
+            <select id="new-song-level" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-zinc-600">
+              <option value="1">Nível 1</option>
+              <option value="2">Nível 2</option>
+              <option value="3">Nível 3</option>
+              <option value="4">Nível 4</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="new-song-title" class="block text-xs font-medium text-zinc-400 mb-1">Nome da Música *</label>
+          <input id="new-song-title" type="text" required placeholder="Ex: Penny Lane" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600" />
+        </div>
+
+        <div>
+          <label for="new-song-meta" class="block text-xs font-medium text-zinc-400 mb-1">Álbum ou Artista *</label>
+          <input id="new-song-meta" type="text" required placeholder="Ex: Magical Mystery Tour" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600" />
+        </div>
+
+        <div>
+          <label for="new-song-training" class="block text-xs font-medium text-zinc-400 mb-1">Foco do Treino *</label>
+          <textarea id="new-song-training" required rows="2" placeholder="Ex: Walking bass melódico e saltos de oitava." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 mt-2">
+          <button id="cancel-add-modal-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-zinc-100 text-zinc-950 hover:bg-white transition cursor-pointer">Salvar Música</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- Modal: Link Library File to Song -->
+  <div id="link-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">Vincular Tablatura</h3>
+          <p id="link-modal-subtitle" class="text-xs text-zinc-400 mt-0.5"></p>
+        </div>
+        <button id="close-link-modal-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-  <script>
-    const searchForm = document.getElementById('search-form');
-    const searchInput = document.getElementById('search-input');
-    const searchBtn = document.getElementById('search-btn');
-    const onlyBassToggle = document.getElementById('only-bass-toggle');
-    const providersBar = document.getElementById('providers-bar');
-    const resultsCount = document.getElementById('results-count');
-    const resultsContainer = document.getElementById('results-container');
-    const libraryContainer = document.getElementById('library-container');
-    const libraryPathEl = document.getElementById('library-path');
-    const refreshLibraryBtn = document.getElementById('refresh-library-btn');
-    const toastEl = document.getElementById('toast');
+      <input
+        id="link-modal-filter"
+        type="text"
+        placeholder="Filtrar arquivos em ./tabs/..."
+        class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3.5 py-2 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-600"
+      />
 
-    let lastResults = [];
-    let downloadedIds = new Set();
-    let toastTimer = null;
+      <div id="link-modal-list" class="max-h-64 overflow-y-auto flex flex-col gap-2"></div>
 
-    function showToast(message, type = 'success') {
-      toastEl.textContent = message;
-      toastEl.className = `toast visible ${type}`;
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.remove('visible');
-      }, 3600);
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+        <button id="link-modal-search-online-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 transition cursor-pointer">
+          Buscar nova tab online
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="link-modal-unlink-btn" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-medium text-red-300 bg-red-500/10 border border-red-500/30 hover:bg-red-500/20 transition cursor-pointer">
+            Desvincular
+          </button>
+          <button id="cancel-link-modal-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import / Create Study Plan JSON -->
+  <div id="plan-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-white">Importar / Criar Plano de Estudos</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">
+            Cole direto do Gemini/ChatGPT (<kbd class="px-1 py-0.5 rounded bg-zinc-800 text-zinc-200">Ctrl+V</kbd>, mesmo com <code class="text-zinc-300">```json</code> ou texto ao redor) ou carregue um arquivo <code class="text-zinc-300">.json</code>.
+          </p>
+        </div>
+        <button id="close-plan-modal-btn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="paste-plan-clipboard-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/25 transition cursor-pointer">
+          📋 Colar do Ctrl+V
+        </button>
+        <label class="px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-950 text-zinc-300 border border-zinc-800 hover:border-zinc-600 transition cursor-pointer">
+          📂 Carregar arquivo .json
+          <input type="file" id="plan-file-input" accept="application/json,.json" class="hidden" />
+        </label>
+        <button id="copy-plan-schema-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-800 text-zinc-200 border border-zinc-700 hover:bg-zinc-700 transition cursor-pointer">
+          ✨ Copiar prompt + Schema
+        </button>
+      </div>
+
+      <form id="import-plan-form" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between -mb-1.5">
+          <label for="plan-json-input" class="text-xs font-medium text-zinc-400">
+            Conteúdo do Plano (JSON ou resposta copiada do Gemini):
+          </label>
+          <button id="clear-plan-json-btn" type="button" class="text-xs text-zinc-500 hover:text-zinc-200 transition cursor-pointer">
+            Limpar
+          </button>
+        </div>
+        <textarea
+          id="plan-json-input"
+          rows="10"
+          required
+          placeholder='{
+  "id": "rhcp-slap-baixo",
+  "name": "Red Hot Chili Peppers",
+  "instrument": "Baixo",
+  "accent": "emerald",
+  "searchArtist": "Red Hot Chili Peppers",
+  "songs": [
+    {
+      "id": "rhcp-1",
+      "level": 1,
+      "title": "Californication",
+      "metaLabel": "Álbum",
+      "meta": "Californication",
+      "training": "Fraseado melódico e dinâmica."
     }
+  ]
+}'
+          class="w-full font-mono text-xs bg-zinc-950 border border-zinc-800 rounded-xl p-3.5 text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-500 resize-y"
+        ></textarea>
 
-    function formatBytes(bytes) {
-      if (bytes < 1024) return `${bytes} B`;
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
+        <div id="plan-modal-preview" class="hidden rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200"></div>
+        <div id="plan-modal-error" class="hidden rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300"></div>
 
-    function formatDate(iso) {
-      try {
-        return new Date(iso).toLocaleString('pt-BR', {
-          dateStyle: 'short',
-          timeStyle: 'short',
-        });
-      } catch {
-        return iso;
-      }
-    }
+        <div class="flex items-center justify-end gap-2">
+          <button id="cancel-plan-modal-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer">
+            Cancelar
+          </button>
+          <button id="save-plan-btn" type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition cursor-pointer">
+            Salvar Plano em ./plans/
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    function renderProviders(providers) {
-      providersBar.replaceChildren();
-      if (!Array.isArray(providers) || providers.length === 0) {
-        providersBar.hidden = true;
-        return;
-      }
-      providersBar.hidden = false;
-
-      for (const p of providers) {
-        const pill = document.createElement('div');
-        const kind = p.status === 'ok' ? 'ok' : p.status === 'blocked_by_policy' ? 'warn' : 'err';
-        pill.className = `provider-pill ${kind}`;
-
-        const label = document.createElement('span');
-        if (p.status === 'ok') {
-          label.textContent = `${p.source}: ${p.count} resultado(s)`;
-        } else if (p.status === 'blocked_by_policy') {
-          label.textContent = `${p.source}: bloqueio de política (HTTP 403)`;
-        } else {
-          label.textContent = `${p.source}: erro (${p.message || 'indisponível'})`;
-        }
-        pill.appendChild(label);
-
-        if (p.manualSearchUrl) {
-          const link = document.createElement('a');
-          link.href = p.manualSearchUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.className = 'btn btn-sm';
-          link.textContent = 'Buscar no site ↗';
-          pill.appendChild(link);
-        }
-
-        providersBar.appendChild(pill);
-      }
-    }
-
-    function renderResults() {
-      const onlyBass = onlyBassToggle.checked;
-      const filtered = onlyBass ? lastResults.filter((item) => item.hasBass) : lastResults;
-
-      resultsCount.textContent = `${filtered.length} tablatura(s) exibida(s)` +
-        (onlyBass ? ` de ${lastResults.length}` : '');
-
-      resultsContainer.replaceChildren();
-
-      if (filtered.length === 0) {
-        resultsContainer.className = 'empty-state';
-        resultsContainer.textContent = onlyBass
-          ? 'Nenhuma tablatura com faixa de baixo confirmada nesta busca. Desmarque o filtro acima para ver todas.'
-          : 'Nenhuma tablatura encontrada para esta busca.';
-        return;
-      }
-
-      resultsContainer.className = 'cards-grid';
-
-      for (const item of filtered) {
-        const card = document.createElement('article');
-        card.className = `card${item.hasBass ? ' has-bass' : ''}`;
-
-        const top = document.createElement('div');
-        top.className = 'card-top';
-
-        const badges = document.createElement('div');
-        badges.className = 'badges';
-
-        const sourceBadge = document.createElement('span');
-        sourceBadge.className = `badge badge-${item.source}`;
-        sourceBadge.textContent = item.source;
-        badges.appendChild(sourceBadge);
-
-        if (item.fileFormat) {
-          const fmtBadge = document.createElement('span');
-          fmtBadge.className = 'badge badge-format';
-          fmtBadge.textContent = item.fileFormat;
-          badges.appendChild(fmtBadge);
-        }
-
-        if (item.hasBass) {
-          const bassBadge = document.createElement('span');
-          bassBadge.className = 'badge badge-bass';
-          bassBadge.textContent = 'Tem Baixo';
-          badges.appendChild(bassBadge);
-        }
-
-        const titleEl = document.createElement('div');
-        titleEl.className = 'card-title';
-        titleEl.textContent = item.title;
-
-        const artistEl = document.createElement('div');
-        artistEl.className = 'card-artist';
-        artistEl.textContent = item.artist;
-
-        top.appendChild(badges);
-        top.appendChild(titleEl);
-        top.appendChild(artistEl);
-
-        if (Array.isArray(item.instruments) && item.instruments.length > 0) {
-          const instEl = document.createElement('div');
-          instEl.className = 'card-instruments';
-          instEl.textContent = `Faixas: ${item.instruments.join(', ')}`;
-          top.appendChild(instEl);
-        }
-
-        const actions = document.createElement('div');
-        actions.className = 'card-actions';
-
-        const pageBtn = document.createElement('a');
-        pageBtn.className = 'btn btn-sm';
-        pageBtn.href = item.pageUrl;
-        pageBtn.target = '_blank';
-        pageBtn.rel = 'noopener noreferrer';
-        pageBtn.textContent = 'Abrir página ↗';
-        actions.appendChild(pageBtn);
-
-        if (item.source !== 'songsterr') {
-          const dlBtn = document.createElement('button');
-          dlBtn.type = 'button';
-          const alreadyDone = downloadedIds.has(item.id);
-          dlBtn.className = `btn btn-sm ${alreadyDone ? 'btn-bass' : 'btn-primary'}`;
-          dlBtn.textContent = alreadyDone ? 'Baixado ✓' : 'Baixar .gp';
-
-          dlBtn.addEventListener('click', async () => {
-            dlBtn.disabled = true;
-            dlBtn.textContent = 'Baixando...';
-            try {
-              const res = await fetch('/api/download', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  pageUrl: item.pageUrl,
-                  downloadUrl: item.downloadUrl,
-                  title: item.title,
-                  artist: item.artist,
-                  source: item.source,
-                  fileFormat: item.fileFormat,
-                }),
-              });
-              const data = await res.json();
-              if (!res.ok) {
-                throw new Error(data.error || 'Falha no download');
-              }
-              downloadedIds.add(item.id);
-              dlBtn.className = 'btn btn-sm btn-bass';
-              dlBtn.textContent = 'Baixado ✓';
-              showToast(`Salvo em ./tabs/${data.file.name}`);
-              await loadLibrary();
-            } catch (err) {
-              dlBtn.textContent = 'Baixar .gp';
-              showToast(err.message || 'Erro ao baixar tablatura', 'error');
-            } finally {
-              dlBtn.disabled = false;
-            }
-          });
-
-          actions.appendChild(dlBtn);
-        }
-
-        card.appendChild(top);
-        card.appendChild(actions);
-        resultsContainer.appendChild(card);
-      }
-    }
-
-    async function performSearch(query) {
-      const q = query.trim();
-      if (q.length < 2) {
-        showToast('Digite pelo menos 2 caracteres para buscar.', 'error');
-        return;
-      }
-
-      searchBtn.disabled = true;
-      searchBtn.textContent = 'Buscando...';
-      resultsCount.textContent = 'Consultando portais...';
-      resultsContainer.className = 'empty-state';
-      resultsContainer.textContent = 'Buscando tablaturas nos portais configurados...';
-
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Erro ao buscar tablaturas');
-        }
-        lastResults = Array.isArray(data.results) ? data.results : [];
-        renderProviders(data.providers);
-        renderResults();
-      } catch (err) {
-        resultsContainer.className = 'empty-state';
-        resultsContainer.textContent = err.message || 'Erro ao realizar busca.';
-        showToast(err.message || 'Erro ao buscar', 'error');
-      } finally {
-        searchBtn.disabled = false;
-        searchBtn.textContent = 'Buscar Tabs';
-      }
-    }
-
-    async function loadLibrary() {
-      try {
-        const res = await fetch('/api/library');
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || 'Erro ao carregar biblioteca');
-        }
-
-        libraryPathEl.textContent = `Pasta local: ${data.tabsDir}`;
-        libraryContainer.replaceChildren();
-
-        if (!Array.isArray(data.files) || data.files.length === 0) {
-          const empty = document.createElement('div');
-          empty.className = 'library-empty';
-          empty.textContent = 'Nenhuma tablatura baixada ainda. Baixe um arquivo acima para começar!';
-          libraryContainer.appendChild(empty);
-          return;
-        }
-
-        const ul = document.createElement('ul');
-        ul.className = 'library-list';
-
-        for (const file of data.files) {
-          const li = document.createElement('li');
-          li.className = 'library-item';
-
-          const info = document.createElement('div');
-          info.className = 'library-info';
-
-          const nameEl = document.createElement('span');
-          nameEl.className = 'library-name';
-          nameEl.textContent = file.name;
-
-          const metaEl = document.createElement('span');
-          metaEl.className = 'library-meta';
-          metaEl.textContent = `${file.ext.toUpperCase()} · ${formatBytes(file.size)} · ${formatDate(file.modifiedAt)}`;
-
-          info.appendChild(nameEl);
-          info.appendChild(metaEl);
-
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'btn btn-sm btn-bass';
-          openBtn.textContent = 'Abrir no TuxGuitar';
-
-          openBtn.addEventListener('click', async () => {
-            openBtn.disabled = true;
-            openBtn.textContent = 'Abrindo...';
-            try {
-              const openRes = await fetch('/api/open', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ filename: file.name }),
-              });
-              const openData = await openRes.json();
-              if (!openRes.ok) {
-                throw new Error(openData.error || 'Falha ao abrir arquivo');
-              }
-              const via =
-                openData.openedWith === 'tuxguitar'
-                  ? 'TuxGuitar'
-                  : 'aplicativo padrão do sistema';
-              showToast(`Abrindo ${file.name} via ${via}.`);
-            } catch (err) {
-              showToast(err.message || 'Erro ao abrir tablatura', 'error');
-            } finally {
-              openBtn.disabled = false;
-              openBtn.textContent = 'Abrir no TuxGuitar';
-            }
-          });
-
-          li.appendChild(info);
-          li.appendChild(openBtn);
-          ul.appendChild(li);
-        }
-
-        libraryContainer.appendChild(ul);
-      } catch (err) {
-        libraryContainer.replaceChildren();
-        const empty = document.createElement('div');
-        empty.className = 'library-empty';
-        empty.textContent = err.message || 'Erro ao listar arquivos locais.';
-        libraryContainer.appendChild(empty);
-      }
-    }
-
-    searchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      performSearch(searchInput.value);
-    });
-
-    onlyBassToggle.addEventListener('change', () => {
-      if (lastResults.length > 0 || providersBar.children.length > 0) {
-        renderResults();
-      }
-    });
-
-    document.querySelectorAll('.chip[data-query]').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const q = chip.getAttribute('data-query') || '';
-        searchInput.value = q;
-        performSearch(q);
-      });
-    });
-
-    refreshLibraryBtn.addEventListener('click', () => loadLibrary());
-
-    loadLibrary();
-  </script>
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

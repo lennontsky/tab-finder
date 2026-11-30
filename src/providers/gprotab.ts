@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
-import type { ProviderSearchResult, TabResult } from './types.js';
+import { classifyInstruments } from '../utils/instruments.js';
+import type { ProviderSearchResult, SearchInput, TabResult } from './types.js';
 
 const BASE_URL = 'https://gprotab.net';
 const USER_AGENT = 'TabFinder/1.0 (+local-tool)';
@@ -34,6 +35,8 @@ function normalizeForMatch(text: string): string {
 function buildResultFromPaths(artist: string, title: string, href: string): TabResult {
   const pageUrl = new URL(href, BASE_URL).toString();
   const slugId = href.replace(/^\/en\/tabs\//, '').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const instrumentCategories = classifyInstruments(undefined, title);
+  const hasBass = instrumentCategories.includes('bass');
 
   return {
     id: `gprotab:${slugId}`,
@@ -42,7 +45,11 @@ function buildResultFromPaths(artist: string, title: string, href: string): TabR
     source: 'gprotab',
     pageUrl,
     downloadUrl: `${pageUrl}?download`,
-    hasBass: false,
+    downloadable: true,
+    hasBass,
+    bassStatus: hasBass ? 'confirmed' : 'unknown',
+    instrumentCategories,
+    instrumentsKnown: false,
   };
 }
 
@@ -64,81 +71,124 @@ function parseSongSearchHtml(html: string): TabResult[] {
   return results;
 }
 
-async function searchViaArtistCatalog(tokens: string[]): Promise<TabResult[]> {
+async function searchArtistCatalogPair(
+  artistQuery: string,
+  songText: string
+): Promise<TabResult[]> {
+  const songTokens = normalizeForMatch(songText)
+    .split(' ')
+    .filter(Boolean);
+  if (songTokens.length === 0) return [];
+
+  const artistSearchUrl = `${BASE_URL}/en/search?type=artist&q=${encodeURIComponent(artistQuery)}`;
+  const artistSearchHtml = await fetchHtml(artistSearchUrl);
+  const $search = cheerio.load(artistSearchHtml);
+
+  const artistLinks: Array<{ name: string; href: string }> = [];
+  $search('ol.artists li a').each((_, el) => {
+    const name = $search(el).text().trim();
+    const href = $search(el).attr('href')?.trim();
+    if (name && href && href.startsWith('/en/tabs/')) {
+      artistLinks.push({ name, href });
+    }
+  });
+
   const collected: TabResult[] = [];
+  for (const artist of artistLinks.slice(0, 2)) {
+    const artistPageHtml = await fetchHtml(new URL(artist.href, BASE_URL).toString());
+    const $artist = cheerio.load(artistPageHtml);
+    const prefix = artist.href.endsWith('/') ? artist.href : `${artist.href}/`;
 
-  for (const prefixLen of [1, 2]) {
-    if (prefixLen >= tokens.length) break;
+    $artist(`a[href^="${prefix}"]`).each((_, el) => {
+      const href = $artist(el).attr('href')?.trim();
+      const title = $artist(el).text().trim();
+      if (!href || !title) return;
 
-    const artistQuery = tokens.slice(0, prefixLen).join(' ');
-    const songTokens = tokens
-      .slice(prefixLen)
-      .map((t) => normalizeForMatch(t))
-      .filter(Boolean);
-
-    if (songTokens.length === 0) continue;
-
-    const artistSearchUrl = `${BASE_URL}/en/search?type=artist&q=${encodeURIComponent(artistQuery)}`;
-    const artistSearchHtml = await fetchHtml(artistSearchUrl);
-    const $search = cheerio.load(artistSearchHtml);
-
-    const artistLinks: Array<{ name: string; href: string }> = [];
-    $search('ol.artists li a').each((_, el) => {
-      const name = $search(el).text().trim();
-      const href = $search(el).attr('href')?.trim();
-      if (name && href && href.startsWith('/en/tabs/')) {
-        artistLinks.push({ name, href });
+      const normTitle = normalizeForMatch(title);
+      if (songTokens.every((token) => normTitle.includes(token))) {
+        collected.push(buildResultFromPaths(artist.name, title, href));
       }
     });
-
-    for (const artist of artistLinks.slice(0, 2)) {
-      const artistPageHtml = await fetchHtml(new URL(artist.href, BASE_URL).toString());
-      const $artist = cheerio.load(artistPageHtml);
-      const prefix = artist.href.endsWith('/') ? artist.href : `${artist.href}/`;
-
-      $artist(`a[href^="${prefix}"]`).each((_, el) => {
-        const href = $artist(el).attr('href')?.trim();
-        const title = $artist(el).text().trim();
-        if (!href || !title) return;
-
-        const normTitle = normalizeForMatch(title);
-        const matchesAllTokens = songTokens.every((token) => normTitle.includes(token));
-        if (matchesAllTokens) {
-          collected.push(buildResultFromPaths(artist.name, title, href));
-        }
-      });
-    }
-
-    if (collected.length > 0) {
-      break;
-    }
   }
 
   return collected;
 }
 
+async function searchViaArtistCatalog(tokens: string[]): Promise<TabResult[]> {
+  const maxPrefix = Math.min(4, tokens.length - 1);
+  for (let prefixLen = maxPrefix; prefixLen >= 1; prefixLen--) {
+    const artistQuery = tokens.slice(0, prefixLen).join(' ');
+    const songText = tokens.slice(prefixLen).join(' ');
+    const found = await searchArtistCatalogPair(artistQuery, songText);
+    if (found.length > 0) {
+      return found;
+    }
+  }
+
+  return [];
+}
+
+function filterByArtistToken(items: TabResult[], artistHint: string): TabResult[] {
+  const artistTokens = normalizeForMatch(artistHint)
+    .split(' ')
+    .filter((t) => t.length >= 3);
+  if (artistTokens.length === 0) return items;
+
+  const matched = items.filter((item) => {
+    const normArtist = normalizeForMatch(item.artist);
+    return artistTokens.some((tok) => normArtist.includes(tok));
+  });
+
+  return matched;
+}
+
 /**
  * Searches GProTab.net for Guitar Pro tabs.
- * Falls back to artist catalog matching when a multi-word query includes both artist and song title.
+ * Supports explicit artist/song hints as well as multi-word query fallbacks.
  */
-export async function searchGProTab(query: string): Promise<ProviderSearchResult> {
+export async function searchGProTab(input: SearchInput): Promise<ProviderSearchResult> {
   try {
-    const songSearchUrl = `${BASE_URL}/en/search?type=song&q=${encodeURIComponent(query)}`;
-    const html = await fetchHtml(songSearchUrl);
-    let rawResults = parseSongSearchHtml(html);
+    let rawResults: TabResult[] = [];
 
-    const tokens = query.trim().split(/\s+/).filter(Boolean);
-    if (rawResults.length === 0 && tokens.length >= 2) {
-      rawResults = await searchViaArtistCatalog(tokens);
+    if (input.song?.trim()) {
+      const cleanSong = input.song.replace(/\([^)]*\)/g, '').trim() || input.song.trim();
+      const songHtml = await fetchHtml(
+        `${BASE_URL}/en/search?type=song&q=${encodeURIComponent(cleanSong)}`
+      );
+      const songResults = parseSongSearchHtml(songHtml);
+      rawResults = input.artist?.trim()
+        ? filterByArtistToken(songResults, input.artist)
+        : songResults;
 
-      if (rawResults.length === 0) {
-        const songOnlyQuery = tokens.slice(1).join(' ');
-        const fallbackUrl = `${BASE_URL}/en/search?type=song&q=${encodeURIComponent(songOnlyQuery)}`;
-        const fallbackHtml = await fetchHtml(fallbackUrl);
-        const artistToken = normalizeForMatch(tokens[0]);
-        rawResults = parseSongSearchHtml(fallbackHtml).filter((item) =>
-          normalizeForMatch(item.artist).includes(artistToken)
-        );
+      if (rawResults.length === 0 && input.artist?.trim()) {
+        rawResults = await searchArtistCatalogPair(input.artist.trim(), cleanSong);
+      }
+
+      if (rawResults.length === 0 && songResults.length > 0 && songResults.length <= 8) {
+        rawResults = songResults;
+      }
+    } else {
+      const songSearchUrl = `${BASE_URL}/en/search?type=song&q=${encodeURIComponent(input.query)}`;
+      const html = await fetchHtml(songSearchUrl);
+      rawResults = parseSongSearchHtml(html);
+
+      const tokens = input.query.trim().split(/\s+/).filter(Boolean);
+      if (rawResults.length === 0 && tokens.length >= 2) {
+        rawResults = await searchViaArtistCatalog(tokens);
+
+        if (rawResults.length === 0) {
+          for (const sliceStart of [1, Math.max(1, tokens.length - 2)]) {
+            if (sliceStart >= tokens.length) continue;
+            const songOnlyQuery = tokens.slice(sliceStart).join(' ');
+            const fallbackUrl = `${BASE_URL}/en/search?type=song&q=${encodeURIComponent(songOnlyQuery)}`;
+            const fallbackHtml = await fetchHtml(fallbackUrl);
+            const filtered = filterByArtistToken(parseSongSearchHtml(fallbackHtml), tokens[0]);
+            if (filtered.length > 0) {
+              rawResults = filtered;
+              break;
+            }
+          }
+        }
       }
     }
 

@@ -1,0 +1,244 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "ritmos-brasileiros-baixo",
+  "order": 8,
+  "name": "Ritmos & Swings Brasileiros no Baixo",
+  "instrument": "Baixo",
+  "accent": "emerald",
+  "searchArtist": "",
+  "externalLinks": [
+    "songsterr",
+    "ultimate-guitar",
+    "cifraclub"
+  ],
+  "tip": {
+    "title": "Dicas de Treino — Ritmos Brasileiros no Baixo",
+    "body": "Na música brasileira, o baixo quase sempre conversa direto com a percussão (bumbo, surdo ou zabumba). No TuxGuitar, baixe a velocidade para 75% (F9) e preste muita atenção na duração das notas — saber exatamente quando abafar a corda é o que traz o suingue no reggae, no soul e no samba-rock."
+  },
+  "levels": {
+    "1": "Nível 1: Rock Nacional & Pop (Pulso e Base Firme)",
+    "2": "Nível 2: Reggae-Rock & Pop Groove (Espaço e Muting)",
+    "3": "Nível 3: Soul Brasileiro & Samba-Rock (Pocket e Balanço)",
+    "4": "Nível 4: Bossa Nova, Baião & MPB (Células Rítmicas Brasileiras)",
+    "5": "Nível 5: Disco, Funk & Manguebeat (Oitavas e Síncope)",
+    "6": "Nível 6: Samba-Funk, Samba-Rock Avançado & Mestres do Groove"
+  },
+  "songs": [
+    {
+      "id": "br-tempo-perdido",
+      "level": 1,
+      "title": "Tempo Perdido",
+      "artist": "Legião Urbana",
+      "metaLabel": "Artista",
+      "meta": "Legião Urbana",
+      "training": "Rock anos 80: colcheias constantes na mão direita e firmeza de andamento do início ao fim."
+    },
+    {
+      "id": "br-ovelha-negra",
+      "level": 1,
+      "title": "Ovelha Negra",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Rock clássico brasileiro: pulso estável, notas longas e transições limpas pelo braço."
+    },
+    {
+      "id": "br-equalize",
+      "level": 1,
+      "title": "Equalize",
+      "artist": "Pitty",
+      "metaLabel": "Artista",
+      "meta": "Pitty",
+      "training": "Rock alternativo: controle de dinâmica entre versos contidos e refrão aberto."
+    },
+    {
+      "id": "br-lanterna-dos-afogados",
+      "level": 1,
+      "title": "Lanterna dos Afogados",
+      "artist": "Os Paralamas do Sucesso",
+      "metaLabel": "Artista",
+      "meta": "Os Paralamas do Sucesso",
+      "training": "Balada pop-rock com espaço, sustentação e fraseado delicado no estilo Bi Ribeiro."
+    },
+    {
+      "id": "br-a-novidade",
+      "level": 2,
+      "title": "A Novidade",
+      "artist": "Os Paralamas do Sucesso",
+      "metaLabel": "Artista",
+      "meta": "Os Paralamas do Sucesso",
+      "training": "Reggae brasileiro: foco total em pausas, tempo 3 acentuado e abafamento limpo (muting)."
+    },
+    {
+      "id": "br-fullgas",
+      "level": 2,
+      "title": "Fullgás",
+      "artist": "Marina Lima",
+      "metaLabel": "Artista",
+      "meta": "Marina Lima",
+      "training": "Pop-funk anos 80: linha pulsante, síncope leve e encaixe fechado com o bumbo."
+    },
+    {
+      "id": "br-mania-de-voce",
+      "level": 2,
+      "title": "Mania de Você",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Groove pop sensual com notas curtas (staccato), controle de espaço e ataque suave."
+    },
+    {
+      "id": "br-vamos-fugir",
+      "level": 2,
+      "title": "Vamos Fugir",
+      "artist": "Gilberto Gil",
+      "metaLabel": "Artista",
+      "meta": "Gilberto Gil",
+      "training": "Reggae-MPB clássico: condução leve, suingue relaxado e controle de silêncio entre as frases."
+    },
+    {
+      "id": "br-ela-partiu",
+      "level": 3,
+      "title": "Ela Partiu",
+      "artist": "Tim Maia",
+      "metaLabel": "Artista",
+      "meta": "Tim Maia",
+      "training": "Soul brasileiro clássico: pocket impecável, groove constante e fraseado limpo."
+    },
+    {
+      "id": "br-voce",
+      "level": 3,
+      "title": "Você",
+      "artist": "Tim Maia",
+      "metaLabel": "Artista",
+      "meta": "Tim Maia",
+      "training": "Balada soul para treinar notas de passagem, dinâmica suave e condução melódica."
+    },
+    {
+      "id": "br-mas-que-nada",
+      "level": 3,
+      "title": "Mas Que Nada",
+      "artist": "Jorge Ben Jor",
+      "metaLabel": "Artista",
+      "meta": "Jorge Ben Jor",
+      "training": "Porta de entrada para o samba-rock: síncope de mão direita e balanço sem correr o tempo."
+    },
+    {
+      "id": "br-zero",
+      "level": 3,
+      "title": "Zero",
+      "artist": "Liniker",
+      "metaLabel": "Artista",
+      "meta": "Liniker",
+      "training": "Soul-MPB contemporâneo: groove arrastado, espaço e condução expressiva nos graves."
+    },
+    {
+      "id": "br-garota-de-ipanema",
+      "level": 4,
+      "title": "Garota de Ipanema",
+      "artist": "Tom Jobim",
+      "metaLabel": "Artista",
+      "meta": "Tom Jobim",
+      "training": "Célula clássica de Bossa Nova: alternância tônica-quinta imitando o surdo sem perder a leveza."
+    },
+    {
+      "id": "br-feira-de-mangaio",
+      "level": 4,
+      "title": "Feira de Mangaio",
+      "artist": "Clara Nunes",
+      "metaLabel": "Artista",
+      "meta": "Clara Nunes",
+      "training": "Baião clássico: internalizar a célula sincopada do zabumba transposta para o baixo."
+    },
+    {
+      "id": "br-ainda-bem",
+      "level": 4,
+      "title": "Ainda Bem",
+      "artist": "Marisa Monte",
+      "metaLabel": "Artista",
+      "meta": "Marisa Monte",
+      "training": "MPB suave: condução melódica, ligados sutis e independência em relação à melodia vocal."
+    },
+    {
+      "id": "br-como-nossos-pais",
+      "level": 4,
+      "title": "Como Nossos Pais",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "MPB dramática com dinâmica crescente e linha de baixo expressiva acompanhando a harmonia."
+    },
+    {
+      "id": "br-lanca-perfume",
+      "level": 5,
+      "title": "Lança Perfume",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Disco-pop brasileiro cheio de oitavas, movimentação pelo braço e viradas melódicas."
+    },
+    {
+      "id": "br-descobridor-dos-sete-mares",
+      "level": 5,
+      "title": "O Descobridor dos Sete Mares",
+      "artist": "Tim Maia",
+      "metaLabel": "Artista",
+      "meta": "Tim Maia",
+      "training": "Funk-soul dançante: linha icônica cheia de suingue, síncope e resistência na mão direita."
+    },
+    {
+      "id": "br-a-praieira",
+      "level": 5,
+      "title": "A Praieira",
+      "artist": "Chico Science & Nação Zumbi",
+      "metaLabel": "Artista",
+      "meta": "Chico Science & Nação Zumbi",
+      "training": "Manguebeat (ciranda + funk-rock): groove pesado, pegada firme e acentuação pernambucana."
+    },
+    {
+      "id": "br-samurai",
+      "level": 5,
+      "title": "Samurai",
+      "artist": "Djavan",
+      "metaLabel": "Artista",
+      "meta": "Djavan",
+      "training": "Pop-jazz/MPB: linha sofisticada com ghost notes, síncope precisa e ótima leitura rítmica."
+    },
+    {
+      "id": "br-madalena",
+      "level": 6,
+      "title": "Madalena",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Samba-funk acelerado: teste real de síncope, precisão rítmica e articulação."
+    },
+    {
+      "id": "br-ponta-de-lanca-africano",
+      "level": 6,
+      "title": "Ponta de Lança Africano (Umbabarauma)",
+      "artist": "Jorge Ben Jor",
+      "metaLabel": "Artista",
+      "meta": "Jorge Ben Jor",
+      "training": "Samba-rock de alto nível: resistência, balanço implacável e controle total de groove."
+    },
+    {
+      "id": "br-maria-fumaca",
+      "level": 6,
+      "title": "Maria Fumaça",
+      "artist": "Banda Black Rio",
+      "metaLabel": "Artista",
+      "meta": "Banda Black Rio",
+      "training": "Samba-funk instrumental clássico: linhas rápidas, ghost notes e fraseado de mestre."
+    },
+    {
+      "id": "br-o-bebado-e-a-equilibrista",
+      "level": 6,
+      "title": "O Bêbado e a Equilibrista",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Samba-canção sofisticado: condução harmônica avançada, cromatismos e liberdade pelo braço."
+    }
+  ]
+}

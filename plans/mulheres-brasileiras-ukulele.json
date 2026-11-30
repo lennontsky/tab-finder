@@ -1,0 +1,170 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "mulheres-brasileiras-ukulele",
+  "order": 7,
+  "name": "Mulheres Brasileiras no Ukulele",
+  "instrument": "Ukulele",
+  "accent": "rose",
+  "searchArtist": "",
+  "externalLinks": [
+    "cifraclub",
+    "ultimate-guitar",
+    "songsterr"
+  ],
+  "tip": {
+    "title": "Dicas de Treino — Mulheres Brasileiras",
+    "body": "Esta trilha passeia do rock nacional ao samba-funk e à MPB sofisticada. Nas músicas da Elis e da Liniker, preste atenção na síncope da mão direita e tente tocar os acordes com 7M/9 sem tensionar o polegar; nas da Pitty e da Rita Lee, foque em ataque firme e contraste de dinâmica."
+  },
+  "levels": {
+    "1": "Nível 1: Levadas Pop-Rock, Pulso e Dinâmica",
+    "2": "Nível 2: Samba-Canção, Grooves e Pestanas",
+    "3": "Nível 3: Dedilhado, MPB e Harmonia Rica",
+    "4": "Nível 4: Síncope Avançada, Acordes Estendidos e Expressividade"
+  },
+  "songs": [
+    {
+      "id": "mb-ovelha-negra",
+      "level": 1,
+      "title": "Ovelha Negra",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Levada rock clássico, pulso firme e trocas limpas mantendo a energia constante."
+    },
+    {
+      "id": "mb-equalize",
+      "level": 1,
+      "title": "Equalize",
+      "artist": "Pitty",
+      "metaLabel": "Artista",
+      "meta": "Pitty",
+      "training": "Contraste de dinâmica entre versos contidos e refrão aberto, controlando o volume na mão direita."
+    },
+    {
+      "id": "mb-malandragem",
+      "level": 1,
+      "title": "Malandragem",
+      "artist": "Cássia Eller",
+      "metaLabel": "Artista",
+      "meta": "Cássia Eller",
+      "training": "Levada pop-rock com acentos rítmicos claros e transições fluidas com pestana leve."
+    },
+    {
+      "id": "mb-efemera",
+      "level": 1,
+      "title": "Efêmera",
+      "artist": "Tulipa Ruiz",
+      "metaLabel": "Artista",
+      "meta": "Tulipa Ruiz",
+      "training": "Pegada indie-MPB leve, consistência de andamento e toque relaxado na mão direita."
+    },
+    {
+      "id": "mb-tiro-ao-alvaro",
+      "level": 2,
+      "title": "Tiro ao Álvaro",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Síncope de samba na mão direita, abafamento percussivo (chunking) e balanço sem correr o tempo."
+    },
+    {
+      "id": "mb-so-sei-dancar-com-voce",
+      "level": 2,
+      "title": "Só Sei Dançar com Você",
+      "artist": "Tulipa Ruiz",
+      "metaLabel": "Artista",
+      "meta": "Tulipa Ruiz",
+      "training": "Balanço cadenciado, pestanas confortáveis e controle preciso de pausas entre os acordes."
+    },
+    {
+      "id": "mb-admiravel-chip-novo",
+      "level": 2,
+      "title": "Admirável Chip Novo",
+      "artist": "Pitty",
+      "metaLabel": "Artista",
+      "meta": "Pitty",
+      "training": "Ataque firme de rock, abafamento de cordas e saída total da batida padrão de ukulele."
+    },
+    {
+      "id": "mb-mania-de-voce",
+      "level": 2,
+      "title": "Mania de Você",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Groove sensual e sincopado com acordes de sétima e controle fino de dinâmica."
+    },
+    {
+      "id": "mb-ainda-bem",
+      "level": 3,
+      "title": "Ainda Bem",
+      "artist": "Marisa Monte",
+      "metaLabel": "Artista",
+      "meta": "Marisa Monte",
+      "training": "Dedilhado contínuo e delicado, independência dos dedos da mão direita e acordes com extensão."
+    },
+    {
+      "id": "mb-esquadros",
+      "level": 3,
+      "title": "Esquadros",
+      "artist": "Adriana Calcanhotto",
+      "metaLabel": "Artista",
+      "meta": "Adriana Calcanhotto",
+      "training": "Levada sincopada de MPB e agilidade nas trocas de acordes fora das três primeiras casas."
+    },
+    {
+      "id": "mb-como-nossos-pais",
+      "level": 3,
+      "title": "Como Nossos Pais",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Construção de dinâmica crescente, pestanas e encadeamento harmônico rico com preparações."
+    },
+    {
+      "id": "mb-baby",
+      "level": 3,
+      "title": "Baby",
+      "artist": "Gal Costa",
+      "metaLabel": "Artista",
+      "meta": "Gal Costa",
+      "training": "Groove tropicalista com acordes de sétima maior e menor, treinando condução limpa."
+    },
+    {
+      "id": "mb-zero",
+      "level": 4,
+      "title": "Zero",
+      "artist": "Liniker",
+      "metaLabel": "Artista",
+      "meta": "Liniker",
+      "training": "Harmonia soul/MPB com acordes estendidos (7M, 9), groove arrastado e controle de espaço."
+    },
+    {
+      "id": "mb-lanca-perfume",
+      "level": 4,
+      "title": "Lança Perfume",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Andamento vivo, síncope disco-pop e movimentação rápida pelo braço do ukulele."
+    },
+    {
+      "id": "mb-madalena",
+      "level": 4,
+      "title": "Madalena",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Samba-funk acelerado para desafiar a síncope da mão direita e a precisão em acordes com tensão."
+    },
+    {
+      "id": "mb-o-bebado-e-a-equilibrista",
+      "level": 4,
+      "title": "O Bêbado e a Equilibrista",
+      "artist": "Elis Regina",
+      "metaLabel": "Artista",
+      "meta": "Elis Regina",
+      "training": "Harmonia sofisticada com linhas cromáticas, diminutos e inversões por todo o braço."
+    }
+  ]
+}

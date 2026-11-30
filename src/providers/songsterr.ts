@@ -1,4 +1,5 @@
-import type { ProviderSearchResult, TabResult } from './types.js';
+import { classifyInstruments } from '../utils/instruments.js';
+import type { BassStatus, ProviderSearchResult, SearchInput, TabResult } from './types.js';
 
 const USER_AGENT = 'TabFinder/1.0 (+local-tool)';
 
@@ -29,7 +30,8 @@ function slugifySongsterr(text: string): string {
  * Queries Songsterr's search API.
  * Respects HTTP 403 ERR_ACCESS_POLICY without bypassing or retrying, returning a direct browser search link.
  */
-export async function searchSongsterr(query: string): Promise<ProviderSearchResult> {
+export async function searchSongsterr(input: SearchInput): Promise<ProviderSearchResult> {
+  const query = input.query;
   const manualSearchUrl = `https://www.songsterr.com/?pattern=${encodeURIComponent(query)}`;
   const endpoint = `https://www.songsterr.com/api/songs?pattern=${encodeURIComponent(query)}`;
 
@@ -88,12 +90,21 @@ export async function searchSongsterr(query: string): Promise<ProviderSearchResu
               .filter(Boolean)
           )
         );
-        const hasBass = tracks.some(
-          (t) =>
-            (typeof t.instrumentId === 'number' && t.instrumentId >= 32 && t.instrumentId <= 39) ||
-            /\bbass\b/i.test(t.instrument || '') ||
-            /\bbass\b/i.test(t.name || '')
+        const hasMidiBass = tracks.some(
+          (t) => typeof t.instrumentId === 'number' && t.instrumentId >= 32 && t.instrumentId <= 39
         );
+        const instrumentCategories = classifyInstruments(instruments, song.title);
+        if (hasMidiBass && !instrumentCategories.includes('bass')) {
+          instrumentCategories.unshift('bass');
+        }
+
+        const instrumentsKnown = tracks.length > 0;
+        const hasBass = instrumentCategories.includes('bass');
+        const bassStatus: BassStatus = hasBass
+          ? 'confirmed'
+          : instrumentsKnown
+          ? 'none'
+          : 'unknown';
 
         const slug = `${slugifySongsterr(song.artist!)}-${slugifySongsterr(song.title!)}-tab-s${songId}`;
 
@@ -103,7 +114,11 @@ export async function searchSongsterr(query: string): Promise<ProviderSearchResu
           artist: song.artist!.trim(),
           source: 'songsterr',
           pageUrl: `https://www.songsterr.com/a/wsa/${slug}`,
+          downloadable: false,
           hasBass,
+          bassStatus,
+          instrumentCategories,
+          instrumentsKnown,
           instruments,
         };
       });

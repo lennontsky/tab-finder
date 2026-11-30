@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tab-finder.local/plans/plan.schema.json",
+  "title": "Tab Finder Study Plan",
+  "description": "Esquema oficial para criação de trilhas de estudo musicais compatíveis com o Tab Finder + TuxGuitar.",
+  "type": "object",
+  "required": ["id", "name", "instrument", "songs"],
+  "additionalProperties": true,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Referência opcional ao schema (ex.: ./plan.schema.json)."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "description": "Identificador único da trilha em slug minúsculo (ex.: 'rhcp-slap-baixo')."
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Ordem opcional de exibição na interface."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Título principal exibido no card da trilha (ex.: 'Red Hot Chili Peppers')."
+    },
+    "instrument": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Instrumento principal da trilha (ex.: 'Baixo', 'Ukulele', 'Guitarra')."
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["emerald", "amber", "orange", "sky", "purple", "rose"],
+      "default": "emerald",
+      "description": "Paleta visual do card da trilha na interface dark."
+    },
+    "searchArtist": {
+      "type": "string",
+      "description": "Prefixo de artista padrão usado ao buscar tabs online quando a trilha for de um único artista."
+    },
+    "externalLinks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["songsterr", "ultimate-guitar", "cifraclub"]
+      },
+      "description": "Links externos exibidos nos cards das músicas."
+    },
+    "tip": {
+      "type": "object",
+      "required": ["title", "body"],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "Bloco opcional de dicas práticas exibido ao final da trilha."
+    },
+    "levels": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Mapa de número do nível em string ('1', '2', ...) para o título da seção."
+    },
+    "songs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "title", "meta", "training"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+            "description": "ID único da música (usado para salvar progresso e vínculo com .gp*)."
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Nível progressivo da música (1 a 10)."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Nome da música."
+          },
+          "artist": {
+            "type": "string",
+            "description": "Artista explícito opcional para busca de tablatura (útil em trilhas mistas)."
+          },
+          "metaLabel": {
+            "type": "string",
+            "default": "Álbum",
+            "description": "Rótulo do metadado secundário (ex.: 'Álbum' ou 'Artista')."
+          },
+          "meta": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Valor do metadado secundário (nome do álbum ou artista)."
+          },
+          "training": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Foco técnico/musical do treino nessa faixa."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "ukulele",
+  "order": 3,
+  "name": "TOP, Beatles & Clássicos",
+  "instrument": "Ukulele",
+  "accent": "orange",
+  "searchArtist": "",
+  "externalLinks": ["ultimate-guitar", "cifraclub"],
+  "tip": {
+    "title": "Dicas de Treino — Ukulele",
+    "body": "Domine a batida coringa Island Strum (↓ - ↓ ↑ - ↑ ↓ ↑) bem devagar antes de acelerar. Ao aprender acordes novos ou pestanas, pratique a troca entre apenas 2 acordes por 1 minuto sem parar a mão direita — o ritmo constante vale mais do que a velocidade."
+  },
+  "levels": {
+    "1": "Nível 1: Acordes Abertos e Batida Básica",
+    "2": "Nível 2: Ritmo, Abafamento (Chuck) e Trocas Ágeis",
+    "3": "Nível 3: Pestanas, Acordes Estendidos e Dedilhado",
+    "4": "Nível 4: Fingerpicking, Velocidade e Arranjos Completos"
+  },
+  "songs": [
+    { "id": "u-1", "level": 1, "title": "Riptide", "metaLabel": "Artista", "meta": "Vance Joy", "training": "Acordes básicos (Am, G, C) e agilidade na troca de acordes." },
+    { "id": "u-2", "level": 1, "title": "House of Gold", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Batida folk animada e transições clássicas (C, F, G, Am)." },
+    { "id": "u-3", "level": 1, "title": "Let It Be", "metaLabel": "Artista", "meta": "The Beatles", "training": "Progressão clássica de 4 acordes para firmar o tempo e a mão direita." },
+    { "id": "u-4", "level": 1, "title": "Can't Help Falling in Love", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Batida/dedilhado lento em 6/8 e controle de dinâmica." },
+    { "id": "u-5", "level": 2, "title": "We Don't Believe What's on TV", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Batida energética, trocas rápidas e abafamento percussivo." },
+    { "id": "u-6", "level": 2, "title": "The Judge", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Transição entre batida solta, pausas secas e refrão acelerado." },
+    { "id": "u-7", "level": 2, "title": "Octopus's Garden", "metaLabel": "Artista", "meta": "The Beatles", "training": "Trocas dinâmicas e levada saltitante característica no ukulele." },
+    { "id": "u-8", "level": 2, "title": "I'm Yours", "metaLabel": "Artista", "meta": "Jason Mraz", "training": "Técnica de chuck (abafamento com a palma) e groove reggae/pop." },
+    { "id": "u-9", "level": 3, "title": "Screen", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Mudanças de ritmo, acordes mais ricos e controle de dinâmica." },
+    { "id": "u-10", "level": 3, "title": "Here Comes the Sun", "metaLabel": "Artista", "meta": "The Beatles", "training": "Dedilhado (fingerpicking) e variação de tempo na ponte." },
+    { "id": "u-11", "level": 3, "title": "Oldies Station", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Dedilhado suave e progressões melancólicas com fluidez na mão esquerda." },
+    { "id": "u-12", "level": 3, "title": "Something", "metaLabel": "Artista", "meta": "The Beatles", "training": "Linha cromática de acordes (C, Cmaj7, C7, F) e expressividade melódica." },
+    { "id": "u-13", "level": 4, "title": "Next Semester (Acústico)", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Energia punk no ukulele exigindo precisão rítmica e fôlego." },
+    { "id": "u-14", "level": 4, "title": "Blackbird", "metaLabel": "Artista", "meta": "The Beatles", "training": "Dedilhado simultâneo de polegar e indicador percorrendo o braço inteiro." },
+    { "id": "u-15", "level": 4, "title": "Paladin Strait", "metaLabel": "Artista", "meta": "Twenty One Pilots", "training": "Arranjo atmosférico com dedilhado constante e construção de dinâmica." },
+    { "id": "u-16", "level": 4, "title": "While My Guitar Gently Weeps", "metaLabel": "Artista", "meta": "The Beatles", "training": "Desafio final unindo melodia e harmonia no ukulele (chord melody)." }
+  ]
+}

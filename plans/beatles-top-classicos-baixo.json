@@ -1,0 +1,202 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "beatles-top-classicos-baixo",
+  "order": 4,
+  "name": "Beatles, TOP & Clássicos no Baixo",
+  "instrument": "Baixo",
+  "accent": "sky",
+  "searchArtist": "",
+  "externalLinks": ["songsterr", "ultimate-guitar", "cifraclub"],
+  "tip": {
+    "title": "Dicas de Treino — Trilha Progressiva no Baixo",
+    "body": "Comece cada faixa em 75% de velocidade no TuxGuitar (F9), isole os trechos mais difíceis em loop e mute a faixa do baixo assim que decorar o groove. Mantenha uma música do seu nível atual como foco e vá praticando o trecho 6/8 de I Want You em paralelo."
+  },
+  "levels": {
+    "1": "Nível 1: Pulso, Tempo e Controle de Cordas",
+    "2": "Nível 2: Groove, Slides e Articulação",
+    "3": "Nível 3: Baixo Melódico, Oitavas e Fôlego",
+    "4": "Nível 4: Obras-Primas, Peso e Liberdade no Braço"
+  },
+  "songs": [
+    {
+      "id": "btcb-love-me-do",
+      "level": 1,
+      "title": "Love Me Do",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Tônicas simples, pulso firme e consistência rítmica junto com a bateria."
+    },
+    {
+      "id": "btcb-heathens",
+      "level": 1,
+      "title": "Heathens",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Andamento lento, sustentação de notas longas e controle de dinâmica."
+    },
+    {
+      "id": "btcb-tempo-perdido",
+      "level": 1,
+      "title": "Tempo Perdido",
+      "artist": "Legião Urbana",
+      "metaLabel": "Artista",
+      "meta": "Legião Urbana",
+      "training": "Colcheias constantes na mão direita e trocas limpas de posição na mão esquerda."
+    },
+    {
+      "id": "btcb-me-and-bobby-mcgee",
+      "level": 1,
+      "title": "Me and Bobby McGee",
+      "artist": "Janis Joplin",
+      "metaLabel": "Artista",
+      "meta": "Janis Joplin",
+      "training": "Condução country-rock alternando tônica e quinta, excelente para firmar o andamento."
+    },
+    {
+      "id": "btcb-ride",
+      "level": 1,
+      "title": "Ride",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Pegada reggae-rock, pausas precisas e abafamento de cordas (muting)."
+    },
+    {
+      "id": "btcb-come-together",
+      "level": 2,
+      "title": "Come Together",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Slides longos, hammer-ons e controle de silêncio no groove clássico do Abbey Road."
+    },
+    {
+      "id": "btcb-money",
+      "level": 2,
+      "title": "Money",
+      "artist": "Pink Floyd",
+      "metaLabel": "Artista",
+      "meta": "Pink Floyd",
+      "training": "Riff icônico para treinar articulação, abertura de mão e segurança em compasso 7/4."
+    },
+    {
+      "id": "btcb-ela-partiu",
+      "level": 2,
+      "title": "Ela Partiu",
+      "artist": "Tim Maia",
+      "metaLabel": "Artista",
+      "meta": "Tim Maia",
+      "training": "Groove soul brasileiro com foco em pocket, dinâmica e fraseado limpo."
+    },
+    {
+      "id": "btcb-chlorine",
+      "level": 2,
+      "title": "Chlorine",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Linha hipnótica com slides sutis e constância de groove nos versos."
+    },
+    {
+      "id": "btcb-fame",
+      "level": 2,
+      "title": "Fame",
+      "artist": "David Bowie",
+      "metaLabel": "Artista",
+      "meta": "David Bowie",
+      "training": "Síncope funk-rock, notas curtas (staccato) e encaixe fechado com o bumbo."
+    },
+    {
+      "id": "btcb-octopuss-garden",
+      "level": 3,
+      "title": "Octopus's Garden",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Walking bass melódico e frases bem desenhadas pelo braço no estilo Paul McCartney."
+    },
+    {
+      "id": "btcb-my-blood",
+      "level": 3,
+      "title": "My Blood",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Groove funkeado com oitavas, slides rápidos e síncope constante."
+    },
+    {
+      "id": "btcb-lanca-perfume",
+      "level": 3,
+      "title": "Lança Perfume",
+      "artist": "Rita Lee",
+      "metaLabel": "Artista",
+      "meta": "Rita Lee",
+      "training": "Linha disco-pop brasileira cheia de oitavas, movimentação e viradas melódicas."
+    },
+    {
+      "id": "btcb-piece-of-my-heart",
+      "level": 3,
+      "title": "Piece of My Heart",
+      "artist": "Janis Joplin",
+      "metaLabel": "Artista",
+      "meta": "Janis Joplin",
+      "training": "Pegada soul/blues-rock com dinâmicas fortes e passagens expressivas entre acordes."
+    },
+    {
+      "id": "btcb-navigating",
+      "level": 3,
+      "title": "Navigating",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Colcheias rápidas do início ao fim para ganhar resistência e fôlego na mão direita."
+    },
+    {
+      "id": "btcb-i-want-you-shes-so-heavy",
+      "level": 4,
+      "title": "I Want You (She's So Heavy)",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Riff pesado em 6/8 combinado com arpejos rápidos de blues/jazz nos versos."
+    },
+    {
+      "id": "btcb-something",
+      "level": 4,
+      "title": "Something",
+      "artist": "The Beatles",
+      "metaLabel": "Artista",
+      "meta": "The Beatles",
+      "training": "Contraponto melódico à voz, expressividade e domínio das regiões agudas do braço."
+    },
+    {
+      "id": "btcb-jumpsuit",
+      "level": 4,
+      "title": "Jumpsuit",
+      "artist": "Twenty One Pilots",
+      "metaLabel": "Artista",
+      "meta": "Twenty One Pilots",
+      "training": "Riff agressivo em afinação Drop D para explorar peso, ataque firme e velocidade."
+    },
+    {
+      "id": "btcb-ashes-to-ashes",
+      "level": 4,
+      "title": "Ashes to Ashes",
+      "artist": "David Bowie",
+      "metaLabel": "Artista",
+      "meta": "David Bowie",
+      "training": "Linha complexa misturando groove funk, saltos de corda e fraseado melódico marcante."
+    },
+    {
+      "id": "btcb-umbabarauma",
+      "level": 4,
+      "title": "Ponta de Lança Africano (Umbabarauma)",
+      "artist": "Jorge Ben Jor",
+      "metaLabel": "Artista",
+      "meta": "Jorge Ben Jor",
+      "training": "Samba-rock de alto nível: síncope brasileira, resistência e controle total de groove."
+    }
+  ]
+}

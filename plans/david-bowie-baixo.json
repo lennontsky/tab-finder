@@ -1,0 +1,153 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "david-bowie-baixo",
+  "order": 5,
+  "name": "David Bowie no Baixo",
+  "instrument": "Baixo",
+  "accent": "purple",
+  "searchArtist": "David Bowie",
+  "externalLinks": [
+    "songsterr",
+    "ultimate-guitar"
+  ],
+  "tip": {
+    "title": "Dicas de Treino — David Bowie",
+    "body": "O repertório do Bowie passa pelo glam rock, soul, funk e art-rock. No TuxGuitar, preste atenção especial ao espaço entre as notas (muting) nas faixas funk da fase Young Americans/Let's Dance e use o modo loop em 75% para pegar as viradas melódicas do Trevor Bolder na fase Ziggy."
+  },
+  "levels": {
+    "1": "Nível 1: Pulso, Dinâmica e Base Glam",
+    "2": "Nível 2: Riffs Icônicos e Groove Funk",
+    "3": "Nível 3: Oitavas, Resistência e Fraseado",
+    "4": "Nível 4: Obras-Primas e Alta Técnica"
+  },
+  "songs": [
+    {
+      "id": "bowie-heroes",
+      "level": 1,
+      "title": "Heroes",
+      "metaLabel": "Álbum",
+      "meta": "Heroes",
+      "training": "Pulso constante, notas sustentadas e controle de dinâmica crescente ao longo da música."
+    },
+    {
+      "id": "bowie-space-oddity",
+      "level": 1,
+      "title": "Space Oddity",
+      "metaLabel": "Álbum",
+      "meta": "David Bowie",
+      "training": "Andamento calmo, leitura de mudanças de seção e precisão nas entradas após pausas."
+    },
+    {
+      "id": "bowie-rebel-rebel",
+      "level": 1,
+      "title": "Rebel Rebel",
+      "metaLabel": "Álbum",
+      "meta": "Diamond Dogs",
+      "training": "Colcheias firmes na mão direita e condução clássica de rock acompanhando o riff principal."
+    },
+    {
+      "id": "bowie-starman",
+      "level": 1,
+      "title": "Starman",
+      "metaLabel": "Álbum",
+      "meta": "The Rise and Fall of Ziggy Stardust",
+      "training": "Condução melódica acessível com saltos de oitava simples no refrão."
+    },
+    {
+      "id": "bowie-under-pressure",
+      "level": 2,
+      "title": "Under Pressure",
+      "metaLabel": "Álbum",
+      "meta": "Single (with Queen)",
+      "training": "Riff icônico para treinar consistência rítmica, staccato e abafamento limpo das cordas."
+    },
+    {
+      "id": "bowie-the-jean-genie",
+      "level": 2,
+      "title": "The Jean Genie",
+      "metaLabel": "Álbum",
+      "meta": "Aladdin Sane",
+      "training": "Pegada blues-rock pesada, groove arrastado e controle de ataque."
+    },
+    {
+      "id": "bowie-lets-dance",
+      "level": 2,
+      "title": "Let's Dance",
+      "metaLabel": "Álbum",
+      "meta": "Let's Dance",
+      "training": "Groove pop/funk minimalista focado em espaço, silêncio e encaixe exato com o bumbo."
+    },
+    {
+      "id": "bowie-fame",
+      "level": 2,
+      "title": "Fame",
+      "metaLabel": "Álbum",
+      "meta": "Young Americans",
+      "training": "Síncope funk-rock, notas curtas (staccato) e controle preciso de pausas."
+    },
+    {
+      "id": "bowie-china-girl",
+      "level": 3,
+      "title": "China Girl",
+      "metaLabel": "Álbum",
+      "meta": "Let's Dance",
+      "training": "Linha marcante com boa movimentação pelo braço e groove constante nos versos."
+    },
+    {
+      "id": "bowie-modern-love",
+      "level": 3,
+      "title": "Modern Love",
+      "metaLabel": "Álbum",
+      "meta": "Let's Dance",
+      "training": "Andamento acelerado, resistência em colcheias e trocas rápidas de posição."
+    },
+    {
+      "id": "bowie-ziggy-stardust",
+      "level": 3,
+      "title": "Ziggy Stardust",
+      "metaLabel": "Álbum",
+      "meta": "The Rise and Fall of Ziggy Stardust",
+      "training": "Baixo protagonista cheio de frases melódicas, ligados e viradas expressivas."
+    },
+    {
+      "id": "bowie-golden-years",
+      "level": 3,
+      "title": "Golden Years",
+      "metaLabel": "Álbum",
+      "meta": "Station to Station",
+      "training": "Groove funk-soul sincopado com ghost notes e pegada dançante."
+    },
+    {
+      "id": "bowie-moonage-daydream",
+      "level": 4,
+      "title": "Moonage Daydream",
+      "metaLabel": "Álbum",
+      "meta": "The Rise and Fall of Ziggy Stardust",
+      "training": "Dinâmica intensa, linhas corridas e condução energética por toda a extensão do braço."
+    },
+    {
+      "id": "bowie-sound-and-vision",
+      "level": 4,
+      "title": "Sound and Vision",
+      "metaLabel": "Álbum",
+      "meta": "Low",
+      "training": "Linha inventiva e melódica cheia de síncope, contraponto e articulação refinada."
+    },
+    {
+      "id": "bowie-station-to-station",
+      "level": 4,
+      "title": "Station to Station",
+      "metaLabel": "Álbum",
+      "meta": "Station to Station",
+      "training": "Faixa extensa com mudanças de andamento, resistência e groove funk-rock pesado."
+    },
+    {
+      "id": "bowie-ashes-to-ashes",
+      "level": 4,
+      "title": "Ashes to Ashes",
+      "metaLabel": "Álbum",
+      "meta": "Scary Monsters (and Super Creeps)",
+      "training": "Linha complexa misturando groove funk, saltos de corda e fraseado melódico marcante."
+    }
+  ]
+}

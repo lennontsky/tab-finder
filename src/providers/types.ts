@@ -1,4 +1,14 @@
-export type TabSource = 'songsterr' | 'gprotab' | 'guitarprotabs';
+import type { InstrumentCategory } from '../utils/instruments.js';
+
+export type TabSource = 'guitarprotabs' | 'gtptabs' | 'gprotab' | 'songsterr';
+export type BassStatus = 'confirmed' | 'none' | 'unknown';
+
+export interface SearchInput {
+  query: string;
+  artist?: string;
+  song?: string;
+  instrument?: InstrumentCategory;
+}
 
 export interface TabResult {
   id: string;
@@ -7,7 +17,11 @@ export interface TabResult {
   source: TabSource;
   pageUrl: string;
   downloadUrl?: string;
+  downloadable: boolean;
   hasBass: boolean;
+  bassStatus: BassStatus;
+  instrumentCategories: InstrumentCategory[];
+  instrumentsKnown: boolean;
   instruments?: string[];
   fileFormat?: string;
 }

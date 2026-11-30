@@ -1,0 +1,38 @@
+{
+  "$schema": "./plan.schema.json",
+  "id": "top",
+  "order": 2,
+  "name": "Twenty One Pilots",
+  "instrument": "Baixo",
+  "accent": "amber",
+  "searchArtist": "Twenty One Pilots",
+  "externalLinks": ["songsterr", "ultimate-guitar"],
+  "tip": {
+    "title": "Dicas de Treino — Baixo no TuxGuitar",
+    "body": "Pressione F9 para abrir o Modo de Reprodução, reduza para 75% e marque Loop nos compassos difíceis. Assim que decorar a linha, mute a faixa do baixo no mixer para tocar segurando o groove só com a bateria."
+  },
+  "levels": {
+    "1": "Nível 1: Pulso, Espaço e Consistência",
+    "2": "Nível 2: Riffs, Síncope e Resistência",
+    "3": "Nível 3: O Baixo Protagonista do Tyler Joseph",
+    "4": "Nível 4: Peso, Afinação e Mudanças de Clima"
+  },
+  "songs": [
+    { "id": "t-1", "level": 1, "title": "Heathens", "metaLabel": "Álbum", "meta": "Single / Suicide Squad", "training": "Andamento lento, notas longas e controle de dinâmica." },
+    { "id": "t-2", "level": 1, "title": "Ride", "metaLabel": "Álbum", "meta": "Blurryface", "training": "Pegada reggae-rock, pausas precisas e abafamento de cordas." },
+    { "id": "t-3", "level": 1, "title": "Stressed Out", "metaLabel": "Álbum", "meta": "Blurryface", "training": "Linha marcante e repetitiva, ideal para firmar o tempo." },
+    { "id": "t-4", "level": 1, "title": "Level of Concern", "metaLabel": "Álbum", "meta": "Single", "training": "Groove disco leve, constância na mão direita e oitavas simples." },
+    { "id": "t-5", "level": 2, "title": "Chlorine", "metaLabel": "Álbum", "meta": "Trench", "training": "Linha hipnótica com slides sutis e excelente controle de groove." },
+    { "id": "t-6", "level": 2, "title": "Shy Away", "metaLabel": "Álbum", "meta": "Scaled and Icy", "training": "Pegada indie/rock com colcheias constantes (treino de resistência)." },
+    { "id": "t-7", "level": 2, "title": "Morph", "metaLabel": "Álbum", "meta": "Trench", "training": "Suingue, síncope e notas fantasma (ghost notes) discretas." },
+    { "id": "t-8", "level": 2, "title": "Backslide", "metaLabel": "Álbum", "meta": "Clancy", "training": "Peso, groove arrastado e articulação nas notas mais graves." },
+    { "id": "t-9", "level": 3, "title": "My Blood", "metaLabel": "Álbum", "meta": "Trench", "training": "Groove funkeado clássico do TOP, cheio de oitavas, slides e síncope." },
+    { "id": "t-10", "level": 3, "title": "The Outside", "metaLabel": "Álbum", "meta": "Scaled and Icy", "training": "Linha dançante bem à frente na mix, exigindo coordenação entre as duas mãos." },
+    { "id": "t-11", "level": 3, "title": "Next Semester", "metaLabel": "Álbum", "meta": "Clancy", "training": "Energia punk/garage mais acelerada e trocas ágeis na mão esquerda." },
+    { "id": "t-12", "level": 3, "title": "Navigating", "metaLabel": "Álbum", "meta": "Clancy", "training": "Colcheias rápidas e pulsantes do começo ao fim (teste real de fôlego)." },
+    { "id": "t-13", "level": 4, "title": "Jumpsuit", "metaLabel": "Álbum", "meta": "Trench", "training": "Riff pesado e icônico (afinação Drop D)." },
+    { "id": "t-14", "level": 4, "title": "Nico and the Niners", "metaLabel": "Álbum", "meta": "Trench", "training": "Mistura de groove dub/reggae com passagens rápidas e precisas." },
+    { "id": "t-15", "level": 4, "title": "Heavydirtysoul", "metaLabel": "Álbum", "meta": "Blurryface", "training": "Velocidade alta e energia intensa entre versos e refrões." },
+    { "id": "t-16", "level": 4, "title": "Overcompensate", "metaLabel": "Álbum", "meta": "Clancy", "training": "Mudanças de andamento, dinâmica forte e seções bem distintas na mesma faixa." }
+  ]
+}
