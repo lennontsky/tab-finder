@@ -13,6 +13,22 @@ const INSTRUMENT_FILTERS = [
   { id: 'vocals', label: '🎤 Vocal', badgeLabel: 'Tem Vocal' },
 ];
 
+const LIBRARY_TYPE_FILTERS = [
+  { id: 'all', label: 'Todos os tipos' },
+  { id: 'tab', label: '🎸 Guitar Pro (.gp)' },
+  { id: 'chord', label: '📝 Cifras (.txt)' },
+];
+
+const LIBRARY_INSTRUMENT_OPTIONS = [
+  { id: 'bass', label: '🎸 Baixo' },
+  { id: 'ukulele', label: '🪕 Ukulele' },
+  { id: 'guitar', label: '⚡ Guitarra' },
+  { id: 'acoustic', label: '🪵 Violão' },
+  { id: 'drums', label: '🥁 Bateria' },
+  { id: 'keys', label: '🎹 Teclado' },
+  { id: 'vocals', label: '🎤 Vocal' },
+];
+
 const ACCENT_THEMES = {
   emerald: {
     activeCard: 'bg-emerald-500/10 border-emerald-500/50 shadow-lg shadow-emerald-950/40',
@@ -73,11 +89,18 @@ const state = {
     progress: {},
     customSongs: [],
     linkedTabs: {},
+    favoriteFiles: [],
+    favoriteSongs: [],
+    fileInstruments: {},
   },
+  trackerOnlyFavorites: false,
   expandedNotes: {},
   library: {
     tabsDir: '',
     files: [],
+    filterType: 'all',
+    filterInstrument: 'all',
+    onlyFavorites: false,
   },
   search: {
     query: '',
@@ -224,6 +247,9 @@ function writeLocalStorageMirror() {
         progress: state.tracker.progress,
         customSongs: state.tracker.customSongs,
         linkedTabs: state.tracker.linkedTabs,
+        favoriteFiles: state.tracker.favoriteFiles,
+        favoriteSongs: state.tracker.favoriteSongs,
+        fileInstruments: state.tracker.fileInstruments,
       })
     );
   } catch {
@@ -269,7 +295,17 @@ function isTrackerEmpty(trackerData) {
   const hasProgress = Object.keys(trackerData.progress || {}).length > 0;
   const hasCustom = (trackerData.customSongs || []).length > 0;
   const hasLinks = Object.keys(trackerData.linkedTabs || {}).length > 0;
-  return !hasProgress && !hasCustom && !hasLinks;
+  const hasFavorites = (trackerData.favoriteFiles || []).length > 0;
+  const hasFavoriteSongs = (trackerData.favoriteSongs || []).length > 0;
+  const hasInstruments = Object.keys(trackerData.fileInstruments || {}).length > 0;
+  return (
+    !hasProgress &&
+    !hasCustom &&
+    !hasLinks &&
+    !hasFavorites &&
+    !hasFavoriteSongs &&
+    !hasInstruments
+  );
 }
 
 async function loadPlans(showFeedback = false) {
@@ -322,6 +358,16 @@ async function loadInitialData() {
       progress: serverTracker.progress || {},
       customSongs: Array.isArray(serverTracker.customSongs) ? serverTracker.customSongs : [],
       linkedTabs: serverTracker.linkedTabs || {},
+      favoriteFiles: Array.isArray(serverTracker.favoriteFiles)
+        ? serverTracker.favoriteFiles
+        : [],
+      favoriteSongs: Array.isArray(serverTracker.favoriteSongs)
+        ? serverTracker.favoriteSongs
+        : [],
+      fileInstruments:
+        serverTracker.fileInstruments && typeof serverTracker.fileInstruments === 'object'
+          ? serverTracker.fileInstruments
+          : {},
     };
   }
 
@@ -341,6 +387,12 @@ async function loadInitialData() {
             progress: parsed.progress || {},
             customSongs: Array.isArray(parsed.customSongs) ? parsed.customSongs : [],
             linkedTabs: parsed.linkedTabs || {},
+            favoriteFiles: Array.isArray(parsed.favoriteFiles) ? parsed.favoriteFiles : [],
+            favoriteSongs: Array.isArray(parsed.favoriteSongs) ? parsed.favoriteSongs : [],
+            fileInstruments:
+              parsed.fileInstruments && typeof parsed.fileInstruments === 'object'
+                ? parsed.fileInstruments
+                : {},
           };
           if (!isTrackerEmpty(state.tracker)) {
             await flushTrackerToServer();
@@ -529,6 +581,148 @@ function findExistingFileForSearchResult(item) {
 }
 
 // ============================================================================
+// FAVORITES, FILE TYPE & INSTRUMENT INFERENCE
+// ============================================================================
+
+function isFavoriteFile(filename) {
+  return state.tracker.favoriteFiles.includes(filename);
+}
+
+function isFavoriteSong(songId) {
+  if (!songId) return false;
+  if (state.tracker.favoriteSongs.includes(songId)) return true;
+  const song = findSongById(songId);
+  const tabMatch = song ? resolveSongTabFile(song) : null;
+  return Boolean(tabMatch && isFavoriteFile(tabMatch.filename));
+}
+
+function syncFavoriteFileForLinkedSong(songId, filename) {
+  if (!songId || !filename) return false;
+  if (
+    state.tracker.favoriteSongs.includes(songId) &&
+    !state.tracker.favoriteFiles.includes(filename)
+  ) {
+    state.tracker.favoriteFiles = [filename, ...state.tracker.favoriteFiles];
+    return true;
+  }
+  return false;
+}
+
+function toggleFavoriteSong(songId) {
+  if (!songId) return;
+  const song = findSongById(songId);
+  const tabMatch = song ? resolveSongTabFile(song) : null;
+  const currentlyFavorite = isFavoriteSong(songId);
+
+  if (currentlyFavorite) {
+    state.tracker.favoriteSongs = state.tracker.favoriteSongs.filter((id) => id !== songId);
+    if (tabMatch) {
+      state.tracker.favoriteFiles = state.tracker.favoriteFiles.filter(
+        (f) => f !== tabMatch.filename
+      );
+    }
+    showToast('Música removida das favoritas.');
+  } else {
+    state.tracker.favoriteSongs = [
+      songId,
+      ...state.tracker.favoriteSongs.filter((id) => id !== songId),
+    ];
+    if (tabMatch) {
+      state.tracker.favoriteFiles = [
+        tabMatch.filename,
+        ...state.tracker.favoriteFiles.filter((f) => f !== tabMatch.filename),
+      ];
+    }
+    showToast('Música adicionada às favoritas ⭐');
+  }
+
+  persistTracker(true);
+  renderAll();
+}
+
+function toggleFavoriteFile(filename) {
+  if (!filename) return;
+  const exists = isFavoriteFile(filename);
+  if (exists) {
+    state.tracker.favoriteFiles = state.tracker.favoriteFiles.filter((f) => f !== filename);
+    const linkedSongIds = new Set(
+      findLinkedSongsForFilename(filename).map((m) => m.song.id)
+    );
+    if (linkedSongIds.size > 0) {
+      state.tracker.favoriteSongs = state.tracker.favoriteSongs.filter(
+        (id) => !linkedSongIds.has(id)
+      );
+    }
+    showToast('Removido das favoritas.');
+  } else {
+    state.tracker.favoriteFiles = [filename, ...state.tracker.favoriteFiles.filter((f) => f !== filename)];
+    showToast('Adicionado às favoritas ⭐');
+  }
+  persistTracker(true);
+  renderAll();
+}
+
+function getValidInstrumentOption(id) {
+  return LIBRARY_INSTRUMENT_OPTIONS.find((opt) => opt.id === id) || null;
+}
+
+function setFileInstrument(filename, instrumentValue) {
+  if (!filename) return;
+  const trimmed = String(instrumentValue || '').trim();
+  if (!trimmed) {
+    delete state.tracker.fileInstruments[filename];
+  } else if (getValidInstrumentOption(trimmed)) {
+    state.tracker.fileInstruments[filename] = trimmed;
+  } else {
+    return;
+  }
+  persistTracker(true);
+  renderAll();
+}
+
+function getLibraryFileKind(file) {
+  if (file?.kind === 'chord' || file?.kind === 'tab') return file.kind;
+  return String(file?.ext || '').toLowerCase() === '.txt' ? 'chord' : 'tab';
+}
+
+function inferFileInstruments(file) {
+  const categories = [];
+  const addCategory = (cat) => {
+    if (cat && cat !== 'all' && !categories.includes(cat)) {
+      categories.push(cat);
+    }
+  };
+
+  const saved = state.tracker.fileInstruments?.[file.name];
+  if (saved) addCategory(saved);
+
+  for (const match of findLinkedSongsForFilename(file.name)) {
+    const plan = getPlanById(match.song.tab);
+    const cat = mapPlanInstrumentToCategory(plan?.instrument);
+    addCategory(cat);
+  }
+
+  if (categories.length === 0) {
+    const norm = normalizeText(stripExt(file.name));
+    if (/\b(bass|baixo)\b/.test(norm)) addCategory('bass');
+    if (/\b(ukulele|ukelele|uke)\b/.test(norm)) addCategory('ukulele');
+    if (/\b(acoustic|violao|fingerstyle)\b/.test(norm)) addCategory('acoustic');
+    if (/\b(guitar|guitarra)\b/.test(norm) && !/\bbass\b/.test(norm)) addCategory('guitar');
+    if (/\b(drum|drums|bateria)\b/.test(norm)) addCategory('drums');
+    if (/\b(piano|keys|keyboard|teclado)\b/.test(norm)) addCategory('keys');
+    if (/\b(vocal|vocals|voz)\b/.test(norm)) addCategory('vocals');
+  }
+
+  return categories;
+}
+
+function getPrimaryInstrumentMeta(file) {
+  const inferred = inferFileInstruments(file);
+  if (inferred.length === 0) return null;
+  return getValidInstrumentOption(inferred[0]);
+}
+
+// ============================================================================
 // SERVER ACTIONS (OPEN TUXGUITAR, DOWNLOAD, DELETE, OPEN FOLDER)
 // ============================================================================
 
@@ -590,6 +784,8 @@ async function deleteLibraryFile(filename) {
         delete state.tracker.linkedTabs[songId];
       }
     }
+    state.tracker.favoriteFiles = state.tracker.favoriteFiles.filter((f) => f !== filename);
+    delete state.tracker.fileInstruments[filename];
     for (const [resultId, dlFile] of state.search.downloadedByResultId.entries()) {
       if (dlFile === filename) {
         state.search.downloadedByResultId.delete(resultId);
@@ -630,11 +826,35 @@ async function downloadSearchResult(item, triggerBtn = null) {
     const savedName = data.file.name;
     state.search.downloadedByResultId.set(item.id, savedName);
 
-    let toastMsg = `Salvo em ./tabs/${savedName}`;
+    let inferredCat = null;
+    let trackerChanged = false;
+
     if (state.search.pendingLinkSongId) {
       const targetSong = findSongById(state.search.pendingLinkSongId);
       state.tracker.linkedTabs[state.search.pendingLinkSongId] = savedName;
+      syncFavoriteFileForLinkedSong(state.search.pendingLinkSongId, savedName);
+      trackerChanged = true;
+      const plan = targetSong ? getPlanById(targetSong.tab) : null;
+      const planCat = mapPlanInstrumentToCategory(plan?.instrument);
+      if (planCat !== 'all') inferredCat = planCat;
+    } else if (state.search.selectedInstrument !== 'all') {
+      inferredCat = state.search.selectedInstrument;
+    } else if (Array.isArray(item.instrumentCategories) && item.instrumentCategories.length === 1) {
+      inferredCat = item.instrumentCategories[0];
+    }
+
+    if (inferredCat && getValidInstrumentOption(inferredCat) && !state.tracker.fileInstruments[savedName]) {
+      state.tracker.fileInstruments[savedName] = inferredCat;
+      trackerChanged = true;
+    }
+
+    if (trackerChanged) {
       persistTracker(true);
+    }
+
+    let toastMsg = `Salvo em ./tabs/${savedName}`;
+    if (state.search.pendingLinkSongId) {
+      const targetSong = findSongById(state.search.pendingLinkSongId);
       if (targetSong) {
         toastMsg = `Baixado e vinculado a "${targetSong.title}"!`;
       }
@@ -760,7 +980,11 @@ async function uploadLocalTabFile(file, linkSongId = null) {
 
       if (data.linkedSongId) {
         state.tracker.linkedTabs[data.linkedSongId] = data.file.name;
-        writeLocalStorageMirror();
+        if (syncFavoriteFileForLinkedSong(data.linkedSongId, data.file.name)) {
+          persistTracker(true);
+        } else {
+          writeLocalStorageMirror();
+        }
         const linkedSong = findSongById(data.linkedSongId);
         showToast(
           linkedSong
@@ -944,6 +1168,121 @@ function renderHomeView(stats) {
       .join('');
   }
 
+  // Home Favorites Quick Access (Unified: Library Files + Tracker Songs)
+  const homeFavListEl = document.getElementById('home-favorites-list');
+  const homeFavCountEl = document.getElementById('home-favorites-count');
+  if (homeFavListEl && homeFavCountEl) {
+    const representedSongIds = new Set();
+    const favoriteFileObjects = state.tracker.favoriteFiles
+      .map((name) => findLibraryFileExact(name))
+      .filter(Boolean);
+
+    const fileCards = favoriteFileObjects.map((file) => {
+      const linkedSongs = findLinkedSongsForFilename(file.name);
+      for (const m of linkedSongs) {
+        representedSongIds.add(m.song.id);
+      }
+      const instrumentMeta = getPrimaryInstrumentMeta(file);
+      const subLabel =
+        linkedSongs.length > 0
+          ? linkedSongs.map((m) => m.song.title).join(', ')
+          : formatBytes(file.size);
+      return `
+        <div class="rounded-xl border border-amber-500/25 bg-zinc-950/75 p-3 flex flex-col justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-zinc-800 text-zinc-200 border border-zinc-700">${escapeHtml(file.ext)}</span>
+                ${instrumentMeta ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${escapeHtml(instrumentMeta.label)}</span>` : ''}
+              </div>
+              <button
+                type="button"
+                data-action="toggle-favorite"
+                data-filename="${escapeHtml(file.name)}"
+                class="shrink-0 text-base leading-none text-amber-400 hover:text-amber-300 transition cursor-pointer"
+                title="Remover das favoritas"
+              >★</button>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-white truncate mt-1.5" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</p>
+            <p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(subLabel)}</p>
+          </div>
+          <button
+            type="button"
+            data-action="open-tux"
+            data-filename="${escapeHtml(file.name)}"
+            class="w-full px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer"
+          >
+            🎸 Abrir no TuxGuitar
+          </button>
+        </div>
+      `;
+    });
+
+    const songOnlyCards = [];
+    for (const songId of state.tracker.favoriteSongs) {
+      if (representedSongIds.has(songId)) continue;
+      const song = findSongById(songId);
+      if (!song) continue;
+      const tabMatch = resolveSongTabFile(song);
+      if (tabMatch && isFavoriteFile(tabMatch.filename)) continue;
+
+      representedSongIds.add(songId);
+      const plan = getPlanById(song.tab);
+      const theme = getPlanTheme(plan);
+      const planLabel = plan ? plan.name : song.tab;
+
+      songOnlyCards.push(`
+        <div class="rounded-xl border border-amber-500/25 bg-zinc-950/75 p-3 flex flex-col justify-between gap-2.5">
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                ${plan ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase border ${theme.badge}">${escapeHtml(plan.instrument)}</span>` : ''}
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-zinc-300 border border-zinc-700 truncate max-w-[140px]">${escapeHtml(planLabel)}</span>
+              </div>
+              <button
+                type="button"
+                data-action="toggle-favorite-song"
+                data-song-id="${escapeHtml(song.id)}"
+                class="shrink-0 text-base leading-none text-amber-400 hover:text-amber-300 transition cursor-pointer"
+                title="Remover música das favoritas"
+              >★</button>
+            </div>
+            <p class="text-xs sm:text-sm font-semibold text-white truncate mt-1.5" title="${escapeHtml(song.title)}">${escapeHtml(song.title)}</p>
+            <p class="text-[11px] text-zinc-400 truncate mt-0.5">${escapeHtml(song.meta)}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${
+              tabMatch
+                ? `<button type="button" data-action="open-tux" data-filename="${escapeHtml(tabMatch.filename)}" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer">🎸 Abrir Tab</button>`
+                : `<button type="button" data-action="search-song" data-song-id="${escapeHtml(song.id)}" class="flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/35 hover:bg-sky-500/25 transition cursor-pointer">Buscar .gp</button>`
+            }
+            <button
+              type="button"
+              data-action="open-song-in-tracker"
+              data-song-id="${escapeHtml(song.id)}"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-900 text-zinc-300 border border-zinc-800 hover:bg-zinc-800 hover:text-white transition cursor-pointer"
+            >
+              Trilha
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    const combinedCards = [...fileCards, ...songOnlyCards];
+    homeFavCountEl.textContent = String(combinedCards.length);
+
+    if (combinedCards.length === 0) {
+      homeFavListEl.innerHTML = `
+        <div class="md:col-span-2 lg:col-span-3 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/50 p-3.5 text-xs text-zinc-400">
+          Nenhuma música favoritada ainda. Clique em <strong class="text-amber-300">☆</strong> nos cards da <strong>Trilha de Estudos</strong> ou nos arquivos da <strong>Minha Biblioteca</strong> para criar seu acesso rápido aqui!
+        </div>
+      `;
+    } else {
+      homeFavListEl.innerHTML = combinedCards.slice(0, 6).join('');
+    }
+  }
+
   // Studying Now
   const studyingListEl = document.getElementById('home-studying-list');
   const allSongs = getAllSongs();
@@ -1054,6 +1393,7 @@ function renderHomeView(stats) {
   recentTabsEl.innerHTML = recentFiles
     .map((file) => {
       const linkedSongs = findLinkedSongsForFilename(file.name);
+      const isFav = isFavoriteFile(file.name);
       const linkedLabel =
         linkedSongs.length > 0
           ? `Vinculada a: ${linkedSongs.map((m) => m.song.title).join(', ')}`
@@ -1067,14 +1407,27 @@ function renderHomeView(stats) {
             </div>
             <p class="text-xs text-zinc-400 mt-0.5 truncate">${escapeHtml(linkedLabel)}</p>
           </div>
-          <button
-            type="button"
-            data-action="open-tux"
-            data-filename="${escapeHtml(file.name)}"
-            class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer"
-          >
-            Abrir no TuxGuitar
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              data-action="toggle-favorite"
+              data-filename="${escapeHtml(file.name)}"
+              class="px-2 py-1.5 rounded-lg text-sm border transition cursor-pointer ${
+                isFav
+                  ? 'bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25'
+                  : 'bg-zinc-900 text-zinc-500 border-zinc-800 hover:text-amber-300 hover:border-amber-500/35'
+              }"
+              title="${isFav ? 'Remover das favoritas' : 'Favoritar na biblioteca'}"
+            >${isFav ? '★' : '☆'}</button>
+            <button
+              type="button"
+              data-action="open-tux"
+              data-filename="${escapeHtml(file.name)}"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 hover:bg-emerald-500/25 transition cursor-pointer"
+            >
+              Abrir no TuxGuitar
+            </button>
+          </div>
         </div>
       `;
     })
@@ -1115,6 +1468,7 @@ function renderSongCard(song, theme) {
   const hasNotes = prog.notes && prog.notes.trim().length > 0;
   const links = getExternalLinks(song);
   const tabMatch = resolveSongTabFile(song);
+  const isFavSong = isFavoriteSong(song.id);
 
   const statusStyles = {
     todo: 'bg-zinc-800/90 text-zinc-300 border-zinc-700',
@@ -1127,6 +1481,8 @@ function renderSongCard(song, theme) {
       ? 'border-emerald-500/30 bg-zinc-900/90'
       : prog.status === 'practicing'
       ? 'border-sky-500/30 bg-zinc-900/80'
+      : isFavSong
+      ? 'border-amber-500/35 bg-zinc-900/70'
       : 'border-zinc-800/80 bg-zinc-900/50';
 
   const speeds = [60, 75, 85, 100];
@@ -1149,13 +1505,26 @@ function renderSongCard(song, theme) {
           </p>
         </div>
 
-        ${
-          song.isCustom
-            ? `<button type="button" data-action="delete-custom-song" data-song-id="${escapeHtml(song.id)}" class="text-zinc-500 hover:text-red-400 p-1 rounded-lg hover:bg-zinc-800 transition cursor-pointer" title="Remover música personalizada">
-                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-               </button>`
-            : ''
-        }
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            data-action="toggle-favorite-song"
+            data-song-id="${escapeHtml(song.id)}"
+            class="w-8 h-8 rounded-lg border flex items-center justify-center text-base transition cursor-pointer ${
+              isFavSong
+                ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+                : 'bg-zinc-950/70 text-zinc-500 border-zinc-800 hover:text-amber-300 hover:border-amber-500/35'
+            }"
+            title="${isFavSong ? 'Remover das favoritas' : 'Favoritar música'}"
+          >${isFavSong ? '★' : '☆'}</button>
+          ${
+            song.isCustom
+              ? `<button type="button" data-action="delete-custom-song" data-song-id="${escapeHtml(song.id)}" class="text-zinc-500 hover:text-red-400 p-1.5 rounded-lg hover:bg-zinc-800 transition cursor-pointer" title="Remover música personalizada">
+                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                 </button>`
+              : ''
+          }
+        </div>
       </div>
 
       <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-zinc-950/60 border border-zinc-800/60 rounded-xl px-3 py-2">
@@ -1340,10 +1709,24 @@ function renderTrackerSongs() {
   const theme = getPlanTheme(activePlan);
 
   const tabSongs = getAllSongs().filter((s) => s.tab === activePlan.id);
+
+  const trackerFavBtn = document.getElementById('tracker-only-favorites-btn');
+  if (trackerFavBtn) {
+    const favSongCount = tabSongs.filter((s) => isFavoriteSong(s.id)).length;
+    const activeFav = !!state.trackerOnlyFavorites;
+    trackerFavBtn.className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+      activeFav
+        ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-sm'
+        : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-amber-500/50 hover:text-amber-200'
+    }`;
+    trackerFavBtn.innerHTML = `<span>⭐</span><span>Só Favoritas (${favSongCount})</span>`;
+  }
+
   const filtered = tabSongs.filter((song) => {
     const prog = getSongProgress(song.id);
     if (levelFilter !== 'all' && String(song.level) !== levelFilter) return false;
     if (statusFilter !== 'all' && prog.status !== statusFilter) return false;
+    if (state.trackerOnlyFavorites && !isFavoriteSong(song.id)) return false;
 
     if (tabFileFilter !== 'all') {
       const hasTab = !!resolveSongTabFile(song);
@@ -1666,85 +2049,317 @@ function renderSearchSection() {
     .join('');
 }
 
+function renderLibraryItemRow(file) {
+  const linked = findLinkedSongsForFilename(file.name);
+  const isFav = isFavoriteFile(file.name);
+  const inferred = inferFileInstruments(file);
+  const savedInstrument = state.tracker.fileInstruments?.[file.name] || '';
+  const selectedInstrument = savedInstrument || inferred[0] || '';
+  const kind = getLibraryFileKind(file);
+
+  const linkedBadge =
+    linked.length > 0
+      ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Trilha: ${escapeHtml(linked.map((m) => m.song.title).join(', '))}</span>`
+      : '';
+
+  const instrumentSelectHtml = `
+    <select
+      aria-label="Instrumento de ${escapeHtml(file.name)}"
+      data-filename="${escapeHtml(file.name)}"
+      class="library-instrument-select bg-zinc-950 border ${
+        selectedInstrument ? 'border-zinc-700 text-zinc-200' : 'border-zinc-800 text-zinc-500'
+      } rounded-lg px-2 py-1 text-[11px] focus:outline-none focus:border-zinc-500 cursor-pointer"
+      title="Definir ou corrigir instrumento deste arquivo"
+    >
+      <option value="">Sem instrumento</option>
+      ${LIBRARY_INSTRUMENT_OPTIONS.map(
+        (opt) =>
+          `<option value="${escapeHtml(opt.id)}" ${selectedInstrument === opt.id ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`
+      ).join('')}
+    </select>
+  `;
+
+  return `
+    <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/90 transition">
+      <div class="min-w-0 flex items-start gap-3">
+        <button
+          type="button"
+          data-action="toggle-favorite"
+          data-filename="${escapeHtml(file.name)}"
+          class="mt-0.5 shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center text-base transition cursor-pointer ${
+            isFav
+              ? 'bg-amber-500/15 text-amber-300 border-amber-500/40 hover:bg-amber-500/25'
+              : 'bg-zinc-950 text-zinc-500 border-zinc-800 hover:text-amber-300 hover:border-amber-500/35'
+          }"
+          title="${isFav ? 'Remover das favoritas' : 'Adicionar às favoritas'}"
+        >${isFav ? '★' : '☆'}</button>
+        <div class="min-w-0 flex flex-col gap-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase ${
+              kind === 'chord'
+                ? 'bg-sky-500/15 text-sky-300 border border-sky-500/35'
+                : 'bg-zinc-800 text-zinc-200 border border-zinc-700'
+            }">${escapeHtml(file.ext)}</span>
+            <span class="text-sm font-semibold text-white break-all">${escapeHtml(file.name)}</span>
+            ${linkedBadge}
+            ${instrumentSelectHtml}
+          </div>
+          <span class="text-xs text-zinc-400">${formatBytes(file.size)} · ${formatDate(file.modifiedAt)}</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0 pl-11 sm:pl-0">
+        <button
+          type="button"
+          data-action="open-tux"
+          data-filename="${escapeHtml(file.name)}"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition cursor-pointer"
+        >
+          🎸 Abrir no TuxGuitar
+        </button>
+        <button
+          type="button"
+          data-action="delete-library-file"
+          data-filename="${escapeHtml(file.name)}"
+          class="px-3 py-2 rounded-xl text-xs font-medium bg-zinc-950 text-red-300 border border-zinc-800 hover:border-red-500/40 hover:bg-red-500/10 transition cursor-pointer"
+        >
+          Excluir
+        </button>
+      </div>
+    </li>
+  `;
+}
+
+function renderLibraryFiltersBar(textMatchedFiles) {
+  const typeContainer = document.getElementById('library-type-filters');
+  const instContainer = document.getElementById('library-instrument-filters');
+  const onlyFavBtn = document.getElementById('library-only-favorites-btn');
+
+  if (onlyFavBtn) {
+    const activeFav = !!state.library.onlyFavorites;
+    const favCount = textMatchedFiles.filter((f) => isFavoriteFile(f.name)).length;
+    onlyFavBtn.className = `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+      activeFav
+        ? 'bg-amber-500 text-zinc-950 border-amber-400 shadow-sm'
+        : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-amber-500/50 hover:text-amber-200'
+    }`;
+    onlyFavBtn.innerHTML = `<span>⭐</span><span>Só Favoritas (${favCount})</span>`;
+  }
+
+  if (typeContainer) {
+    typeContainer.innerHTML = LIBRARY_TYPE_FILTERS.map((tf) => {
+      const count =
+        tf.id === 'all'
+          ? textMatchedFiles.length
+          : textMatchedFiles.filter((f) => getLibraryFileKind(f) === tf.id).length;
+      const isActive = state.library.filterType === tf.id;
+      const cls = isActive
+        ? 'bg-sky-500 text-zinc-950 border-sky-400 font-bold'
+        : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white';
+      return `
+        <button
+          type="button"
+          data-library-type="${escapeHtml(tf.id)}"
+          class="px-2.5 py-1 rounded-full text-xs border transition cursor-pointer ${cls}"
+        >${escapeHtml(tf.label)} (${count})</button>
+      `;
+    }).join('');
+  }
+
+  if (instContainer) {
+    const countsByInst = {};
+    let noneCount = 0;
+    for (const file of textMatchedFiles) {
+      const cats = inferFileInstruments(file);
+      if (cats.length === 0) {
+        noneCount += 1;
+      } else {
+        for (const c of cats) {
+          countsByInst[c] = (countsByInst[c] || 0) + 1;
+        }
+      }
+    }
+
+    const coreIds = new Set(['bass', 'ukulele', 'guitar', 'acoustic']);
+    const visibleOptions = LIBRARY_INSTRUMENT_OPTIONS.filter(
+      (opt) =>
+        coreIds.has(opt.id) ||
+        (countsByInst[opt.id] || 0) > 0 ||
+        state.library.filterInstrument === opt.id
+    );
+
+    const chips = [
+      { id: 'all', label: `Todos (${textMatchedFiles.length})` },
+      ...visibleOptions.map((opt) => ({
+        id: opt.id,
+        label: `${opt.label} (${countsByInst[opt.id] || 0})`,
+      })),
+    ];
+
+    if (noneCount > 0 || state.library.filterInstrument === 'none') {
+      chips.push({ id: 'none', label: `Sem instrumento (${noneCount})` });
+    }
+
+    instContainer.innerHTML = chips
+      .map((chip) => {
+        const isActive = state.library.filterInstrument === chip.id;
+        const cls = isActive
+          ? 'bg-emerald-500 text-zinc-950 border-emerald-400 font-bold'
+          : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-zinc-600 hover:text-white';
+        return `
+          <button
+            type="button"
+            data-library-instrument="${escapeHtml(chip.id)}"
+            class="px-2.5 py-1 rounded-full text-xs border transition cursor-pointer ${cls}"
+          >${escapeHtml(chip.label)}</button>
+        `;
+      })
+      .join('');
+  }
+}
+
 function renderLibraryView() {
   document.getElementById('library-path').textContent = state.library.tabsDir
     ? `Pasta local: ${state.library.tabsDir}`
     : 'Pasta local: ./tabs';
 
   const container = document.getElementById('library-container');
+  const favoritesSection = document.getElementById('library-favorites-section');
+  const favoritesList = document.getElementById('library-favorites-list');
+  const favoritesCount = document.getElementById('library-favorites-count');
+  const allHeader = document.getElementById('library-all-header');
+  const allTitle = document.getElementById('library-all-title');
+  const allCount = document.getElementById('library-all-count');
+
   const query = document.getElementById('library-search-input').value.trim().toLowerCase();
   const sortMode = document.getElementById('library-sort').value;
 
-  let files = [...state.library.files];
+  let textMatched = [...state.library.files];
   if (query) {
-    files = files.filter((file) => {
+    textMatched = textMatched.filter((file) => {
       const linked = findLinkedSongsForFilename(file.name)
         .map((m) => `${m.song.title} ${m.song.meta}`)
         .join(' ');
-      return `${file.name} ${linked}`.toLowerCase().includes(query);
+      const instLabel = getPrimaryInstrumentMeta(file)?.label || '';
+      return `${file.name} ${linked} ${instLabel}`.toLowerCase().includes(query);
     });
   }
 
+  renderLibraryFiltersBar(textMatched);
+
+  const filtered = textMatched.filter((file) => {
+    if (
+      state.library.filterType !== 'all' &&
+      getLibraryFileKind(file) !== state.library.filterType
+    ) {
+      return false;
+    }
+
+    if (state.library.filterInstrument !== 'all') {
+      const cats = inferFileInstruments(file);
+      if (state.library.filterInstrument === 'none') {
+        if (cats.length > 0) return false;
+      } else if (!cats.includes(state.library.filterInstrument)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
   if (sortMode === 'name') {
-    files.sort((a, b) => a.name.localeCompare(b.name));
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
   } else {
-    files.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
+    filtered.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
   }
 
-  if (files.length === 0) {
+  const favoriteItems = filtered.filter((file) => isFavoriteFile(file.name));
+  const otherItems = filtered.filter((file) => !isFavoriteFile(file.name));
+
+  const showFavoritesSection = favoriteItems.length > 0;
+  if (favoritesSection && favoritesList && favoritesCount) {
+    if (showFavoritesSection) {
+      favoritesSection.classList.remove('hidden');
+      favoritesSection.classList.add('flex');
+      favoritesCount.textContent = String(favoriteItems.length);
+      favoritesList.innerHTML = `
+        <ul class="divide-y divide-zinc-800/80">
+          ${favoriteItems.map((file) => renderLibraryItemRow(file)).join('')}
+        </ul>
+      `;
+    } else {
+      favoritesSection.classList.add('hidden');
+      favoritesSection.classList.remove('flex');
+      favoritesList.innerHTML = '';
+    }
+  }
+
+  if (state.library.onlyFavorites) {
+    if (allHeader) {
+      allHeader.classList.add('hidden');
+      allHeader.classList.remove('flex');
+    }
+    if (favoriteItems.length === 0) {
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="p-8 text-center text-sm text-zinc-400">
+          ${
+            state.tracker.favoriteFiles.length === 0
+              ? 'Você ainda não favoritou nenhum arquivo. Clique na estrela ☆ de qualquer item para fixá-lo em Favoritas!'
+              : 'Nenhuma favorita corresponde aos filtros selecionados.'
+          }
+        </div>
+      `;
+    } else {
+      container.classList.add('hidden');
+      container.innerHTML = '';
+    }
+    return;
+  }
+
+  if (filtered.length === 0) {
+    if (allHeader) {
+      allHeader.classList.add('hidden');
+      allHeader.classList.remove('flex');
+    }
+    container.classList.remove('hidden');
     container.innerHTML = `
       <div class="p-8 text-center text-sm text-zinc-400">
         ${
           state.library.files.length === 0
             ? 'Nenhuma tablatura baixada ainda. Busque e baixe um arquivo .gp na aba "Buscar Tabs".'
-            : 'Nenhum arquivo corresponde ao filtro aplicado.'
+            : 'Nenhum arquivo corresponde aos filtros selecionados.'
         }
       </div>
     `;
     return;
   }
 
+  if (otherItems.length === 0) {
+    if (allHeader) {
+      allHeader.classList.add('hidden');
+      allHeader.classList.remove('flex');
+    }
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+
+  if (allHeader && allTitle && allCount) {
+    if (showFavoritesSection) {
+      allHeader.classList.remove('hidden');
+      allHeader.classList.add('flex');
+      allTitle.textContent = 'Outros Arquivos';
+      allCount.textContent = `${otherItems.length} arquivo(s)`;
+    } else {
+      allHeader.classList.add('hidden');
+      allHeader.classList.remove('flex');
+    }
+  }
+
+  container.classList.remove('hidden');
   container.innerHTML = `
     <ul class="divide-y divide-zinc-800/80">
-      ${files
-        .map((file) => {
-          const linked = findLinkedSongsForFilename(file.name);
-          const linkedBadge =
-            linked.length > 0
-              ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Trilha: ${escapeHtml(linked.map((m) => m.song.title).join(', '))}</span>`
-              : '';
-          return `
-            <li class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/90 transition">
-              <div class="min-w-0 flex flex-col gap-1">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase bg-zinc-800 text-zinc-200 border border-zinc-700">${escapeHtml(file.ext)}</span>
-                  <span class="text-sm font-semibold text-white break-all">${escapeHtml(file.name)}</span>
-                  ${linkedBadge}
-                </div>
-                <span class="text-xs text-zinc-400">${formatBytes(file.size)} · ${formatDate(file.modifiedAt)}</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-action="open-tux"
-                  data-filename="${escapeHtml(file.name)}"
-                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition cursor-pointer"
-                >
-                  🎸 Abrir no TuxGuitar
-                </button>
-                <button
-                  type="button"
-                  data-action="delete-library-file"
-                  data-filename="${escapeHtml(file.name)}"
-                  class="px-3 py-2 rounded-xl text-xs font-medium bg-zinc-950 text-red-300 border border-zinc-800 hover:border-red-500/40 hover:bg-red-500/10 transition cursor-pointer"
-                >
-                  Excluir
-                </button>
-              </div>
-            </li>
-          `;
-        })
-        .join('')}
+      ${otherItems.map((file) => renderLibraryItemRow(file)).join('')}
     </ul>
   `;
 }
@@ -1965,11 +2580,14 @@ function renderLinkModalList() {
 
 function exportBackup() {
   const payload = {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     progress: state.tracker.progress,
     customSongs: state.tracker.customSongs,
     linkedTabs: state.tracker.linkedTabs,
+    favoriteFiles: state.tracker.favoriteFiles,
+    favoriteSongs: state.tracker.favoriteSongs,
+    fileInstruments: state.tracker.fileInstruments,
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -1997,6 +2615,12 @@ function importBackup(event) {
       state.tracker.progress = data.progress || {};
       state.tracker.customSongs = Array.isArray(data.customSongs) ? data.customSongs : [];
       state.tracker.linkedTabs = data.linkedTabs || {};
+      state.tracker.favoriteFiles = Array.isArray(data.favoriteFiles) ? data.favoriteFiles : [];
+      state.tracker.favoriteSongs = Array.isArray(data.favoriteSongs) ? data.favoriteSongs : [];
+      state.tracker.fileInstruments =
+        data.fileInstruments && typeof data.fileInstruments === 'object'
+          ? data.fileInstruments
+          : {};
       persistTracker(true);
       renderAll();
       showToast('Progresso importado e salvo!');
@@ -2053,6 +2677,21 @@ function handleGlobalClick(event) {
     return;
   }
 
+  const libTypeChip = event.target.closest('[data-library-type]');
+  if (libTypeChip) {
+    state.library.filterType = libTypeChip.getAttribute('data-library-type') || 'all';
+    renderLibraryView();
+    return;
+  }
+
+  const libInstChip = event.target.closest('[data-library-instrument]');
+  if (libInstChip) {
+    state.library.filterInstrument =
+      libInstChip.getAttribute('data-library-instrument') || 'all';
+    renderLibraryView();
+    return;
+  }
+
   const actionEl = event.target.closest('[data-action]');
   if (!actionEl) return;
 
@@ -2063,6 +2702,40 @@ function handleGlobalClick(event) {
   switch (action) {
     case 'open-tux': {
       if (filename) void openTabInTuxGuitar(filename, actionEl);
+      break;
+    }
+    case 'toggle-favorite': {
+      if (filename) toggleFavoriteFile(filename);
+      break;
+    }
+    case 'toggle-favorite-song': {
+      if (songId) toggleFavoriteSong(songId);
+      break;
+    }
+    case 'open-song-in-tracker': {
+      if (!songId) break;
+      const song = findSongById(songId);
+      if (!song) break;
+      state.tracker.activePlaylist = song.tab;
+      state.trackerOnlyFavorites = false;
+      const lvlEl = document.getElementById('level-filter');
+      const stEl = document.getElementById('status-filter');
+      const tabEl = document.getElementById('tab-file-filter');
+      const searchEl = document.getElementById('tracker-search-input');
+      if (lvlEl) lvlEl.value = 'all';
+      if (stEl) stEl.value = 'all';
+      if (tabEl) tabEl.value = 'all';
+      if (searchEl) searchEl.value = song.title;
+      populateLevelSelectsForPlan(song.tab);
+      persistTracker(true);
+      switchView('tracker');
+      break;
+    }
+    case 'open-favorites-library': {
+      state.library.onlyFavorites = true;
+      state.library.filterType = 'all';
+      state.library.filterInstrument = 'all';
+      switchView('library');
       break;
     }
     case 'search-song': {
@@ -2076,6 +2749,7 @@ function handleGlobalClick(event) {
     case 'choose-link-file': {
       if (state.linkModalSongId && filename) {
         state.tracker.linkedTabs[state.linkModalSongId] = filename;
+        syncFavoriteFileForLinkedSong(state.linkModalSongId, filename);
         persistTracker(true);
         closeLinkModal();
         renderAll();
@@ -2117,6 +2791,7 @@ function handleGlobalClick(event) {
     case 'delete-custom-song': {
       if (!songId) return;
       state.tracker.customSongs = state.tracker.customSongs.filter((s) => s.id !== songId);
+      state.tracker.favoriteSongs = state.tracker.favoriteSongs.filter((id) => id !== songId);
       delete state.tracker.progress[songId];
       delete state.tracker.linkedTabs[songId];
       persistTracker(true);
@@ -2324,6 +2999,10 @@ function bindStaticListeners() {
   document.getElementById('level-filter').addEventListener('change', renderTrackerSongs);
   document.getElementById('status-filter').addEventListener('change', renderTrackerSongs);
   document.getElementById('tab-file-filter').addEventListener('change', renderTrackerSongs);
+  document.getElementById('tracker-only-favorites-btn').addEventListener('click', () => {
+    state.trackerOnlyFavorites = !state.trackerOnlyFavorites;
+    renderTrackerSongs();
+  });
 
   // Debounced notes saving via event delegation
   document.getElementById('songs-container').addEventListener('input', (e) => {
@@ -2374,6 +3053,18 @@ function bindStaticListeners() {
   // Library filters
   document.getElementById('library-search-input').addEventListener('input', renderLibraryView);
   document.getElementById('library-sort').addEventListener('change', renderLibraryView);
+  document.getElementById('library-only-favorites-btn').addEventListener('click', () => {
+    state.library.onlyFavorites = !state.library.onlyFavorites;
+    renderLibraryView();
+  });
+  document.getElementById('view-library').addEventListener('change', (e) => {
+    const select = e.target.closest('.library-instrument-select');
+    if (!select) return;
+    const filename = select.getAttribute('data-filename');
+    if (filename) {
+      setFileInstrument(filename, select.value);
+    }
+  });
 
   // Link modal
   document.getElementById('close-link-modal-btn').addEventListener('click', closeLinkModal);

@@ -43,9 +43,12 @@ export interface ProviderSearchResult {
   manualSearchUrl?: string;
 }
 
+export type LibraryFileKind = 'tab' | 'chord';
+
 export interface LibraryFile {
   name: string;
   size: number;
   ext: string;
   modifiedAt: string;
+  kind: LibraryFileKind;
 }

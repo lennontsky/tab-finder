@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { type InstrumentCategory, parseInstrumentCategory } from './instruments.js';
 import { PLAN_SLUG_REGEX } from './plans-store.js';
 
 export type PlaylistKey = string;
@@ -27,6 +28,9 @@ export interface TrackerState {
   progress: Record<string, SongProgress>;
   customSongs: CustomSong[];
   linkedTabs: Record<string, string>;
+  favoriteFiles: string[];
+  favoriteSongs: string[];
+  fileInstruments: Record<string, InstrumentCategory>;
 }
 
 const VALID_STATUSES = new Set<SongStatus>(['todo', 'practicing', 'mastered']);
@@ -37,11 +41,26 @@ export function createDefaultTrackerState(): TrackerState {
     progress: {},
     customSongs: [],
     linkedTabs: {},
+    favoriteFiles: [],
+    favoriteSongs: [],
+    fileInstruments: {},
   };
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSafeFilename(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  return (
+    trimmed.length > 0 &&
+    !trimmed.includes('/') &&
+    !trimmed.includes('\\') &&
+    !trimmed.includes('..') &&
+    !trimmed.includes('\0')
+  );
 }
 
 function normalizeSlug(value: unknown): string | null {
@@ -118,18 +137,41 @@ export function sanitizeTrackerState(raw: unknown): TrackerState {
 
   if (isPlainObject(raw.linkedTabs)) {
     for (const [songId, filename] of Object.entries(raw.linkedTabs)) {
-      if (!songId || typeof filename !== 'string') continue;
-      const trimmed = filename.trim();
-      if (
-        !trimmed ||
-        trimmed.includes('/') ||
-        trimmed.includes('\\') ||
-        trimmed.includes('..') ||
-        trimmed.includes('\0')
-      ) {
-        continue;
-      }
-      state.linkedTabs[songId] = trimmed;
+      if (!songId || !isSafeFilename(filename)) continue;
+      state.linkedTabs[songId] = filename.trim();
+    }
+  }
+
+  if (Array.isArray(raw.favoriteFiles)) {
+    const seenFavorites = new Set<string>();
+    for (const item of raw.favoriteFiles) {
+      if (!isSafeFilename(item)) continue;
+      const trimmed = item.trim();
+      if (seenFavorites.has(trimmed)) continue;
+      seenFavorites.add(trimmed);
+      state.favoriteFiles.push(trimmed);
+    }
+  }
+
+  if (Array.isArray(raw.favoriteSongs)) {
+    const seenSongs = new Set<string>();
+    for (const item of raw.favoriteSongs) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || trimmed.length > 128 || seenSongs.has(trimmed)) continue;
+      seenSongs.add(trimmed);
+      state.favoriteSongs.push(trimmed);
+    }
+  }
+
+  if (isPlainObject(raw.fileInstruments)) {
+    for (const [filename, rawCategory] of Object.entries(raw.fileInstruments)) {
+      if (!isSafeFilename(filename)) continue;
+      const parsed = parseInstrumentCategory(
+        typeof rawCategory === 'string' ? rawCategory : String(rawCategory ?? '')
+      );
+      if (!parsed) continue;
+      state.fileInstruments[filename.trim()] = parsed;
     }
   }
 
@@ -168,6 +210,17 @@ export async function unlinkFilenameFromTracker(
       delete state.linkedTabs[songId];
       changed = true;
     }
+  }
+
+  const nextFavorites = state.favoriteFiles.filter((fav) => fav !== filename);
+  if (nextFavorites.length !== state.favoriteFiles.length) {
+    state.favoriteFiles = nextFavorites;
+    changed = true;
+  }
+
+  if (Object.prototype.hasOwnProperty.call(state.fileInstruments, filename)) {
+    delete state.fileInstruments[filename];
+    changed = true;
   }
 
   if (changed) {

@@ -329,6 +329,7 @@ async function buildServer() {
         size: stat.size,
         ext: path.extname(safeName).toLowerCase(),
         modifiedAt: stat.mtime.toISOString(),
+        kind: 'tab',
       };
 
       return { ok: true, file };
@@ -357,6 +358,7 @@ async function buildServer() {
         size: stat.size,
         ext,
         modifiedAt: stat.mtime.toISOString(),
+        kind: 'tab',
       });
     }
 
@@ -518,6 +520,7 @@ async function buildServer() {
         size: stat.size,
         ext: path.extname(safeName).toLowerCase(),
         modifiedAt: stat.mtime.toISOString(),
+        kind: 'tab',
       };
 
       return {

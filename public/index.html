@@ -131,6 +131,26 @@
         </form>
       </div>
 
+      <!-- Home Favorites Quick Access -->
+      <div id="home-favorites-card" class="bg-zinc-900/60 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⭐</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-white">Favoritas</h2>
+                <span id="home-favorites-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">0</span>
+              </div>
+              <p class="text-xs text-zinc-400">Seu repertório frequente salvo na biblioteca</p>
+            </div>
+          </div>
+          <button type="button" data-action="open-favorites-library" class="text-xs font-medium text-amber-300 hover:text-amber-200 cursor-pointer">
+            Ver favoritas na Biblioteca →
+          </button>
+        </div>
+        <div id="home-favorites-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
       <!-- Studying Now + Recent Tabs -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
@@ -244,6 +264,15 @@
               <option value="no-tab">Sem tab</option>
             </select>
           </div>
+
+          <button
+            id="tracker-only-favorites-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-amber-500/50 hover:text-amber-200"
+          >
+            <span>⭐</span>
+            <span>Só Favoritas</span>
+          </button>
         </div>
       </section>
 
@@ -357,24 +386,64 @@
         </div>
       </div>
 
-      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
-        <div class="relative flex-1 max-w-md">
-          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
-          <input
-            id="library-search-input"
-            type="text"
-            placeholder="Filtrar arquivos baixados por nome ou música vinculada..."
-            class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition"
-          />
+      <div class="bg-zinc-900/70 border border-zinc-800/80 rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+            <input
+              id="library-search-input"
+              type="text"
+              placeholder="Filtrar arquivos baixados por nome ou música vinculada..."
+              class="w-full pl-10 pr-4 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              id="library-only-favorites-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-amber-500/50 hover:text-amber-200"
+            >
+              <span>⭐</span>
+              <span>Só Favoritas</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <label for="library-sort" class="text-xs text-zinc-400 font-medium">Ordenar:</label>
+              <select id="library-sort" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
+                <option value="recent">Mais recentes</option>
+                <option value="name">Nome (A–Z)</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <label for="library-sort" class="text-xs text-zinc-400 font-medium">Ordenar:</label>
-          <select id="library-sort" class="bg-zinc-950 border border-zinc-800 text-zinc-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-zinc-600 cursor-pointer">
-            <option value="recent">Mais recentes</option>
-            <option value="name">Nome (A–Z)</option>
-          </select>
+        <div class="pt-2.5 border-t border-zinc-800/70 flex flex-col gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-zinc-400 font-medium w-20 shrink-0">Tipo:</span>
+            <div id="library-type-filters" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-zinc-400 font-medium w-20 shrink-0">Instrumento:</span>
+            <div id="library-instrument-filters" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
         </div>
+      </div>
+
+      <div id="library-favorites-section" class="hidden flex-col gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/5 p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⭐</span>
+            <h3 class="text-sm sm:text-base font-bold text-amber-200">Favoritas</h3>
+            <span id="library-favorites-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-500/30">0</span>
+          </div>
+          <span class="text-xs text-amber-200/70">Acesso rápido ao seu repertório frequente</span>
+        </div>
+        <div id="library-favorites-list" class="bg-zinc-950/60 border border-amber-500/20 rounded-xl overflow-hidden"></div>
+      </div>
+
+      <div id="library-all-header" class="hidden items-center justify-between gap-2 px-1">
+        <h3 id="library-all-title" class="text-sm font-semibold text-zinc-300">Todos os Arquivos</h3>
+        <span id="library-all-count" class="text-xs text-zinc-500">0</span>
       </div>
 
       <div id="library-container" class="bg-zinc-900/60 border border-zinc-800/80 rounded-2xl overflow-hidden">
