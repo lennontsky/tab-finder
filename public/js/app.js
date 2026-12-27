@@ -121,12 +121,27 @@ let persistTimer = null;
 // ============================================================================
 
 function escapeHtml(str) {
-  return String(str)
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function sanitizeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 function normalizeText(str) {
@@ -1087,7 +1102,7 @@ function renderTrackerPlaylists(stats) {
       .join(' · ')}`;
   } else {
     errorsBanner.classList.add('hidden');
-    errorsBanner.innerHTML = '';
+    errorsBanner.textContent = '';
   }
 
   const grid = document.getElementById('tracker-playlists-grid');
@@ -1304,7 +1319,7 @@ function renderHomeView(stats) {
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-sm font-bold text-white">${escapeHtml(song.title)}</span>
                   <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${theme.badge}">${escapeHtml(planLabel)}</span>
-                  ${prog.speed ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-semibold">${prog.speed}%</span>` : ''}
+                  ${Number.isFinite(Number(prog.speed)) && Number(prog.speed) > 0 ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200 font-semibold">${escapeHtml(String(Number(prog.speed)))}%</span>` : ''}
                 </div>
                 ${prog.notes ? `<p class="text-xs text-zinc-400 mt-1 line-clamp-2">${escapeHtml(prog.notes)}</p>` : `<p class="text-xs text-zinc-500 mt-1">${escapeHtml(song.training)}</p>`}
               </div>
@@ -1660,10 +1675,12 @@ function renderSongCard(song, theme) {
 
       <div class="flex items-center gap-2 flex-wrap">
         ${links
-          .map(
-            (lnk) => `
+          .map((lnk) => {
+            const safeUrl = sanitizeHttpUrl(lnk.url);
+            if (!safeUrl) return '';
+            return `
               <a
-                href="${escapeHtml(lnk.url)}"
+                href="${escapeHtml(safeUrl)}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-400 hover:text-white bg-zinc-950 border border-zinc-800 hover:border-zinc-600 px-2.5 py-1 rounded-lg transition"
@@ -1671,8 +1688,8 @@ function renderSongCard(song, theme) {
                 ${escapeHtml(lnk.label)}
                 <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
               </a>
-            `
-          )
+            `;
+          })
           .join('')}
       </div>
 
@@ -1698,7 +1715,7 @@ function renderTrackerSongs() {
   const container = document.getElementById('songs-container');
   const activePlan = getPlanById(state.tracker.activePlaylist);
   if (!activePlan) {
-    container.innerHTML = '';
+    container.textContent = '';
     return;
   }
 
@@ -1780,7 +1797,7 @@ function renderTips() {
   const container = document.getElementById('tips-container');
   const activePlan = getPlanById(state.tracker.activePlaylist);
   if (!activePlan) {
-    container.innerHTML = '';
+    container.textContent = '';
     return;
   }
 
@@ -1858,33 +1875,50 @@ function renderSearchSection() {
   searchBtn.textContent = state.search.loading ? 'Buscando...' : 'Buscar Tabs';
 
   const providersBar = document.getElementById('providers-bar');
+  providersBar.textContent = '';
   if (state.search.providers.length === 0) {
     providersBar.classList.add('hidden');
     providersBar.classList.remove('flex');
-    providersBar.innerHTML = '';
   } else {
     providersBar.classList.remove('hidden');
     providersBar.classList.add('flex');
-    providersBar.innerHTML = state.search.providers
-      .map((p) => {
-        const cls =
-          p.status === 'ok'
-            ? 'border-sky-500/35 bg-zinc-900/70 text-zinc-200'
-            : p.status === 'blocked_by_policy'
-            ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
-            : 'border-red-500/35 bg-red-500/10 text-red-300';
-        const text =
-          p.status === 'ok'
-            ? `${p.source}: ${p.count} resultado(s)`
-            : p.status === 'blocked_by_policy'
-            ? `${p.source}: bloqueio de política (HTTP 403)`
-            : `${p.source}: erro (${p.message || 'indisponível'})`;
-        const link = p.manualSearchUrl
-          ? `<a href="${escapeHtml(p.manualSearchUrl)}" target="_blank" rel="noopener noreferrer" class="px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-700 hover:border-zinc-500 text-xs text-zinc-200">Buscar no site ↗</a>`
-          : '';
-        return `<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${cls}"><span>${escapeHtml(text)}</span>${link}</div>`;
-      })
-      .join('');
+    const providersFragment = document.createDocumentFragment();
+    for (const p of state.search.providers) {
+      const cls =
+        p.status === 'ok'
+          ? 'border-sky-500/35 bg-zinc-900/70 text-zinc-200'
+          : p.status === 'blocked_by_policy'
+          ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+          : 'border-red-500/35 bg-red-500/10 text-red-300';
+      const text =
+        p.status === 'ok'
+          ? `${p.source}: ${p.count} resultado(s)`
+          : p.status === 'blocked_by_policy'
+          ? `${p.source}: bloqueio de política (HTTP 403)`
+          : `${p.source}: erro (${p.message || 'indisponível'})`;
+
+      const pill = document.createElement('div');
+      pill.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs ${cls}`;
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = text;
+      pill.appendChild(labelSpan);
+
+      const safeManualUrl = sanitizeHttpUrl(p.manualSearchUrl);
+      if (safeManualUrl) {
+        const manualLink = document.createElement('a');
+        manualLink.href = safeManualUrl;
+        manualLink.target = '_blank';
+        manualLink.rel = 'noopener noreferrer';
+        manualLink.className =
+          'px-2 py-0.5 rounded-md bg-zinc-950 border border-zinc-700 hover:border-zinc-500 text-xs text-zinc-200';
+        manualLink.textContent = 'Buscar no site ↗';
+        pill.appendChild(manualLink);
+      }
+
+      providersFragment.appendChild(pill);
+    }
+    providersBar.appendChild(providersFragment);
   }
 
   const resultsContainer = document.getElementById('results-container');
@@ -1961,92 +1995,143 @@ function renderSearchSection() {
   const activeFilterMeta = INSTRUMENT_FILTERS.find((f) => f.id === selectedInstrument);
 
   resultsContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5';
-  resultsContainer.innerHTML = filtered
-    .map((item) => {
-      const existingFile = findExistingFileForSearchResult(item);
-      const sourceCls = sourceBadgeMap[item.source] || 'bg-zinc-800 text-zinc-300 border-zinc-700';
-      const isDownloadable = item.downloadable !== false && item.source !== 'songsterr';
-      const cats = Array.isArray(item.instrumentCategories) ? item.instrumentCategories : [];
-      const matchesSelectedInstrument =
-        selectedInstrument !== 'all' && cats.includes(selectedInstrument);
-      const highlightCard =
-        selectedInstrument === 'all' ? item.hasBass : matchesSelectedInstrument;
+  resultsContainer.textContent = '';
 
-      let instrumentBadge = '';
-      if (selectedInstrument !== 'all' && matchesSelectedInstrument && activeFilterMeta?.badgeLabel) {
-        instrumentBadge = `<span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">${escapeHtml(activeFilterMeta.badgeLabel)}</span>`;
-      } else if (item.hasBass) {
-        instrumentBadge =
-          '<span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300">Tem Baixo</span>';
+  const resultsFragment = document.createDocumentFragment();
+  for (const item of filtered) {
+    const existingFile = findExistingFileForSearchResult(item);
+    const sourceCls = sourceBadgeMap[item.source] || 'bg-zinc-800 text-zinc-300 border-zinc-700';
+    const isDownloadable = item.downloadable !== false && item.source !== 'songsterr';
+    const cats = Array.isArray(item.instrumentCategories) ? item.instrumentCategories : [];
+    const matchesSelectedInstrument =
+      selectedInstrument !== 'all' && cats.includes(selectedInstrument);
+    const highlightCard =
+      selectedInstrument === 'all' ? item.hasBass : matchesSelectedInstrument;
+
+    const card = document.createElement('article');
+    card.className = `rounded-2xl border ${highlightCard ? 'border-emerald-500/35' : 'border-zinc-800'} bg-zinc-900/70 p-4 flex flex-col justify-between gap-3.5 hover:border-zinc-700 transition`;
+
+    const body = document.createElement('div');
+    body.className = 'flex flex-col gap-1.5';
+
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'flex flex-wrap items-center gap-1.5';
+
+    const sourceBadge = document.createElement('span');
+    sourceBadge.className = `text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border ${sourceCls}`;
+    sourceBadge.textContent = String(item.source ?? '');
+    badgeRow.appendChild(sourceBadge);
+
+    if (item.fileFormat) {
+      const formatBadge = document.createElement('span');
+      formatBadge.className =
+        'text-[11px] font-semibold uppercase px-2 py-0.5 rounded-md border border-zinc-700 bg-zinc-800/80 text-zinc-300';
+      formatBadge.textContent = String(item.fileFormat);
+      badgeRow.appendChild(formatBadge);
+    }
+
+    if (selectedInstrument !== 'all' && matchesSelectedInstrument && activeFilterMeta?.badgeLabel) {
+      const instBadge = document.createElement('span');
+      instBadge.className =
+        'text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      instBadge.textContent = activeFilterMeta.badgeLabel;
+      badgeRow.appendChild(instBadge);
+    } else if (item.hasBass) {
+      const bassBadge = document.createElement('span');
+      bassBadge.className =
+        'text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
+      bassBadge.textContent = 'Tem Baixo';
+      badgeRow.appendChild(bassBadge);
+    }
+
+    if (!item.instrumentsKnown) {
+      const unknownBadge = document.createElement('span');
+      unknownBadge.className =
+        'text-[11px] font-medium px-2 py-0.5 rounded-md border border-zinc-700 bg-zinc-800/60 text-zinc-400';
+      unknownBadge.textContent = 'Faixas no arquivo';
+      badgeRow.appendChild(unknownBadge);
+    }
+
+    if (existingFile) {
+      const libBadge = document.createElement('span');
+      libBadge.className =
+        'text-[11px] font-semibold px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-200';
+      libBadge.textContent = 'Na biblioteca ✓';
+      badgeRow.appendChild(libBadge);
+    }
+
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'text-sm sm:text-base font-bold text-white leading-snug break-words';
+    titleEl.textContent = String(item.title ?? '');
+
+    const artistEl = document.createElement('p');
+    artistEl.className = 'text-xs text-zinc-400';
+    artistEl.textContent = String(item.artist ?? '');
+
+    body.appendChild(badgeRow);
+    body.appendChild(titleEl);
+    body.appendChild(artistEl);
+
+    if (Array.isArray(item.instruments) && item.instruments.length > 0) {
+      const tracksEl = document.createElement('p');
+      tracksEl.className = 'text-[11px] text-zinc-500';
+      tracksEl.textContent = `Faixas: ${item.instruments.join(', ')}`;
+      body.appendChild(tracksEl);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'flex flex-wrap items-center gap-2';
+
+    const safePageUrl = sanitizeHttpUrl(item.pageUrl);
+    if (safePageUrl) {
+      const openLink = document.createElement('a');
+      openLink.href = safePageUrl;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      openLink.className =
+        'px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-950 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white transition';
+      openLink.textContent = 'Abrir página ↗';
+      actions.appendChild(openLink);
+    }
+
+    if (isDownloadable) {
+      if (existingFile) {
+        const openTuxBtn = document.createElement('button');
+        openTuxBtn.type = 'button';
+        openTuxBtn.dataset.action = 'open-tux';
+        openTuxBtn.dataset.filename = existingFile;
+        openTuxBtn.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition cursor-pointer';
+        openTuxBtn.textContent = '🎸 Abrir no TuxGuitar';
+        actions.appendChild(openTuxBtn);
+
+        const redownloadBtn = document.createElement('button');
+        redownloadBtn.type = 'button';
+        redownloadBtn.dataset.action = 'download-result';
+        redownloadBtn.dataset.resultId = String(item.id ?? '');
+        redownloadBtn.className =
+          'px-2.5 py-1.5 rounded-lg text-xs bg-zinc-950 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-600 transition cursor-pointer';
+        redownloadBtn.title = 'Baixar novamente para ./tabs/';
+        redownloadBtn.textContent = '↻';
+        actions.appendChild(redownloadBtn);
+      } else {
+        const downloadBtn = document.createElement('button');
+        downloadBtn.type = 'button';
+        downloadBtn.dataset.action = 'download-result';
+        downloadBtn.dataset.resultId = String(item.id ?? '');
+        downloadBtn.className =
+          'px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-zinc-950 hover:bg-sky-400 transition cursor-pointer';
+        downloadBtn.textContent = 'Baixar .gp';
+        actions.appendChild(downloadBtn);
       }
+    }
 
-      return `
-        <article class="rounded-2xl border ${highlightCard ? 'border-emerald-500/35' : 'border-zinc-800'} bg-zinc-900/70 p-4 flex flex-col justify-between gap-3.5 hover:border-zinc-700 transition">
-          <div class="flex flex-col gap-1.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-md border ${sourceCls}">${escapeHtml(item.source)}</span>
-              ${item.fileFormat ? `<span class="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-md border border-zinc-700 bg-zinc-800/80 text-zinc-300">${escapeHtml(item.fileFormat)}</span>` : ''}
-              ${instrumentBadge}
-              ${!item.instrumentsKnown ? '<span class="text-[11px] font-medium px-2 py-0.5 rounded-md border border-zinc-700 bg-zinc-800/60 text-zinc-400">Faixas no arquivo</span>' : ''}
-              ${existingFile ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-200">Na biblioteca ✓</span>' : ''}
-            </div>
-            <h3 class="text-sm sm:text-base font-bold text-white leading-snug break-words">${escapeHtml(item.title)}</h3>
-            <p class="text-xs text-zinc-400">${escapeHtml(item.artist)}</p>
-            ${
-              Array.isArray(item.instruments) && item.instruments.length > 0
-                ? `<p class="text-[11px] text-zinc-500">Faixas: ${escapeHtml(item.instruments.join(', '))}</p>`
-                : ''
-            }
-          </div>
+    card.appendChild(body);
+    card.appendChild(actions);
+    resultsFragment.appendChild(card);
+  }
 
-          <div class="flex flex-wrap items-center gap-2">
-            <a
-              href="${escapeHtml(item.pageUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-950 text-zinc-300 border border-zinc-800 hover:border-zinc-600 hover:text-white transition"
-            >
-              Abrir página ↗
-            </a>
-            ${
-              isDownloadable
-                ? existingFile
-                  ? `
-                    <button
-                      type="button"
-                      data-action="open-tux"
-                      data-filename="${escapeHtml(existingFile)}"
-                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 hover:bg-emerald-400 transition cursor-pointer"
-                    >
-                      🎸 Abrir no TuxGuitar
-                    </button>
-                    <button
-                      type="button"
-                      data-action="download-result"
-                      data-result-id="${escapeHtml(item.id)}"
-                      class="px-2.5 py-1.5 rounded-lg text-xs bg-zinc-950 text-zinc-400 border border-zinc-800 hover:text-white hover:border-zinc-600 transition cursor-pointer"
-                      title="Baixar novamente para ./tabs/"
-                    >
-                      ↻
-                    </button>
-                  `
-                  : `
-                    <button
-                      type="button"
-                      data-action="download-result"
-                      data-result-id="${escapeHtml(item.id)}"
-                      class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-zinc-950 hover:bg-sky-400 transition cursor-pointer"
-                    >
-                      Baixar .gp
-                    </button>
-                  `
-                : ''
-            }
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  resultsContainer.appendChild(resultsFragment);
 }
 
 function renderLibraryItemRow(file) {
@@ -2104,7 +2189,7 @@ function renderLibraryItemRow(file) {
             ${linkedBadge}
             ${instrumentSelectHtml}
           </div>
-          <span class="text-xs text-zinc-400">${formatBytes(file.size)} · ${formatDate(file.modifiedAt)}</span>
+          <span class="text-xs text-zinc-400">${escapeHtml(formatBytes(file.size))} · ${escapeHtml(formatDate(file.modifiedAt))}</span>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0 pl-11 sm:pl-0">
@@ -2289,7 +2374,7 @@ function renderLibraryView() {
     } else {
       favoritesSection.classList.add('hidden');
       favoritesSection.classList.remove('flex');
-      favoritesList.innerHTML = '';
+      favoritesList.textContent = '';
     }
   }
 
@@ -2311,7 +2396,7 @@ function renderLibraryView() {
       `;
     } else {
       container.classList.add('hidden');
-      container.innerHTML = '';
+      container.textContent = '';
     }
     return;
   }
@@ -2340,7 +2425,7 @@ function renderLibraryView() {
       allHeader.classList.remove('flex');
     }
     container.classList.add('hidden');
-    container.innerHTML = '';
+    container.textContent = '';
     return;
   }
 
@@ -2449,7 +2534,7 @@ function updatePlanModalPreview() {
   const extracted = extractPlanJsonFromText(raw);
   if (!extracted.ok) {
     previewEl.classList.add('hidden');
-    previewEl.innerHTML = '';
+    previewEl.textContent = '';
     if (extracted.empty) {
       errEl.classList.add('hidden');
       errEl.textContent = '';
@@ -2567,7 +2652,7 @@ function renderLinkModalList() {
           }"
         >
           <span class="text-xs font-medium truncate">${escapeHtml(file.name)}</span>
-          <span class="text-[11px] shrink-0 text-zinc-400">${isSelected ? 'Vinculada ✓' : formatBytes(file.size)}</span>
+          <span class="text-[11px] shrink-0 text-zinc-400">${isSelected ? 'Vinculada ✓' : escapeHtml(formatBytes(file.size))}</span>
         </button>
       `;
     })

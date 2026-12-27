@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { fetchSafeDownload, UnsafeDownloadUrlError } from '../utils/files.js';
 import { classifyInstruments } from '../utils/instruments.js';
 import type { ProviderSearchResult, SearchInput, TabResult } from './types.js';
 
@@ -220,13 +221,28 @@ export async function searchGProTab(input: SearchInput): Promise<ProviderSearchR
  */
 export async function resolveGProTabDownloadUrl(pageUrl: string): Promise<string> {
   try {
-    const html = await fetchHtml(pageUrl);
+    const { response: res } = await fetchSafeDownload(pageUrl, {
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'text/html,application/xhtml+xml',
+        'Accept-Language': 'en-US,en;q=0.9',
+      },
+      timeoutMs: 10_000,
+    });
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      throw new Error(`GProTab retornou HTTP ${res.status} para ${pageUrl}`);
+    }
+    const html = await res.text();
     const $ = cheerio.load(html);
     const href = $('a.button[href*="?download"]').first().attr('href')?.trim();
     if (href) {
       return new URL(href, BASE_URL).toString();
     }
-  } catch {
+  } catch (err) {
+    if (err instanceof UnsafeDownloadUrlError) {
+      throw err;
+    }
     // Fallback to standard ?download query param below
   }
 

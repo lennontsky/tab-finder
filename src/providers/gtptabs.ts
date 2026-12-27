@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { fetchSafeDownload } from '../utils/files.js';
 import { classifyInstruments } from '../utils/instruments.js';
 import type { BassStatus, ProviderSearchResult, SearchInput, TabResult } from './types.js';
 
@@ -258,15 +259,16 @@ export async function searchGtpTabs(input: SearchInput): Promise<ProviderSearchR
  * Resolves the direct download endpoint from a GtpTabs.com tab page.
  */
 export async function resolveGtpTabsDownloadUrl(pageUrl: string): Promise<string> {
-  const res = await fetch(pageUrl, {
+  const { response: res } = await fetchSafeDownload(pageUrl, {
     headers: {
       'User-Agent': USER_AGENT,
       Accept: 'text/html,application/xhtml+xml',
     },
-    signal: AbortSignal.timeout(10000),
+    timeoutMs: 10_000,
   });
 
   if (!res.ok) {
+    await res.body?.cancel().catch(() => {});
     throw new Error(`GtpTabs retornou HTTP ${res.status} para ${pageUrl}`);
   }
 
