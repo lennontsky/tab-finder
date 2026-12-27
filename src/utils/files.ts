@@ -11,26 +11,109 @@ export const ALLOWED_DOWNLOAD_HOSTS = new Set([
   'www.gtptabs.com',
 ]);
 
+export const DEFAULT_MAX_REDIRECT_HOPS = 5;
+export const REDIRECT_STATUS_CODES = new Set([301, 302, 303, 307, 308]);
+
+export class UnsafeDownloadUrlError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnsafeDownloadUrlError';
+  }
+}
+
+export interface SafeDownloadOptions {
+  headers?: Record<string, string>;
+  maxRedirects?: number;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+export interface SafeDownloadResult {
+  response: Response;
+  finalUrl: string;
+}
+
 /**
- * Validates that a remote URL uses HTTPS and points to an allowed tab portal host (SSRF protection).
+ * Validates that a remote URL uses HTTPS without embedded credentials or custom ports
+ * and points to an allowed tab portal host (SSRF protection).
  */
 export function validateDownloadUrl(rawUrl: string): URL {
   let parsed: URL;
   try {
     parsed = new URL(rawUrl);
   } catch {
-    throw new Error('URL de download inválida.');
+    throw new UnsafeDownloadUrlError('URL de download inválida.');
   }
 
   if (parsed.protocol !== 'https:') {
-    throw new Error('Apenas URLs HTTPS são permitidas para download.');
+    throw new UnsafeDownloadUrlError('Apenas URLs HTTPS são permitidas para download.');
+  }
+
+  if (parsed.username || parsed.password) {
+    throw new UnsafeDownloadUrlError('Credenciais embutidas na URL não são permitidas.');
+  }
+
+  if (parsed.port !== '') {
+    throw new UnsafeDownloadUrlError('Portas customizadas não são permitidas para download.');
   }
 
   if (!ALLOWED_DOWNLOAD_HOSTS.has(parsed.hostname.toLowerCase())) {
-    throw new Error(`Host não permitido para download: ${parsed.hostname}`);
+    throw new UnsafeDownloadUrlError(`Host não permitido para download: ${parsed.hostname}`);
   }
 
   return parsed;
+}
+
+/**
+ * Performs a GET request enforcing manual redirects with SSRF validation on every hop
+ * and a single shared timeout signal across the entire redirect chain.
+ */
+export async function fetchSafeDownload(
+  initialUrl: string,
+  options: SafeDownloadOptions = {}
+): Promise<SafeDownloadResult> {
+  const maxRedirects = options.maxRedirects ?? DEFAULT_MAX_REDIRECT_HOPS;
+  const timeoutMs = options.timeoutMs ?? 20_000;
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const signal = AbortSignal.timeout(timeoutMs);
+
+  let currentUrl = validateDownloadUrl(initialUrl).toString();
+
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    const validatedUrl = validateDownloadUrl(currentUrl);
+    const response = await fetchImpl(validatedUrl.toString(), {
+      headers: options.headers,
+      redirect: 'manual',
+      signal,
+    });
+
+    if (REDIRECT_STATUS_CODES.has(response.status)) {
+      await response.body?.cancel().catch(() => {});
+
+      const location = response.headers.get('location');
+      if (!location) {
+        throw new Error('Portal retornou redirecionamento sem cabeçalho Location.');
+      }
+
+      if (hop === maxRedirects) {
+        throw new Error(`Limite máximo de redirecionamentos excedido (${maxRedirects}).`);
+      }
+
+      let nextUrl: string;
+      try {
+        nextUrl = new URL(location, validatedUrl).toString();
+      } catch {
+        throw new UnsafeDownloadUrlError('URL de redirecionamento inválida.');
+      }
+
+      currentUrl = validateDownloadUrl(nextUrl).toString();
+      continue;
+    }
+
+    return { response, finalUrl: validatedUrl.toString() };
+  }
+
+  throw new Error(`Limite máximo de redirecionamentos excedido (${maxRedirects}).`);
 }
 
 /**

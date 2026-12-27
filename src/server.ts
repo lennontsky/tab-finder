@@ -22,12 +22,15 @@ import type {
 } from './providers/types.js';
 import {
   ALLOWED_EXTENSIONS,
+  DEFAULT_MAX_REDIRECT_HOPS,
   detectExtensionFromBuffer,
   extractFilenameFromDisposition,
   extractValidExtension,
+  fetchSafeDownload,
   isProbablyHtml,
   resolveSafeTabPath,
   sanitizeFilename,
+  UnsafeDownloadUrlError,
   validateDownloadUrl,
 } from './utils/files.js';
 import {
@@ -58,8 +61,25 @@ const PLANS_DIR = path.resolve(PROJECT_ROOT, 'plans');
 const PLAN_SCHEMA_FILE = path.join(PLANS_DIR, 'plan.schema.json');
 
 const USER_AGENT = 'TabFinder/1.0 (+local-tool)';
-const MIN_TAB_BYTES = 100;
-const MAX_TAB_BYTES = 25 * 1024 * 1024; // 25 MB
+
+export const DEFAULT_HOST = '127.0.0.1';
+export const MIN_TAB_BYTES = 100;
+export const MAX_TAB_BYTES = 25 * 1024 * 1024; // 25 MiB
+export const GLOBAL_BODY_LIMIT = 1 * 1024 * 1024; // 1 MiB
+export const UPLOAD_BODY_LIMIT = Math.ceil((MAX_TAB_BYTES * 4) / 3) + 64 * 1024; // ~33.4 MiB for 25 MiB Base64 + JSON envelope
+export const MAX_REDIRECT_HOPS = DEFAULT_MAX_REDIRECT_HOPS;
+
+export interface ServerOptions {
+  logger?: boolean;
+  tabsDir?: string;
+  dataDir?: string;
+  plansDir?: string;
+}
+
+function matchesProviderHost(hostname: string, rootDomain: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === rootDomain || lower === `www.${rootDomain}`;
+}
 
 interface DownloadBody {
   pageUrl?: string;
@@ -98,16 +118,24 @@ function instrumentMatchPriority(
   return 0;
 }
 
-async function ensureTabsDir(): Promise<void> {
-  await fs.mkdir(TABS_DIR, { recursive: true });
-}
+export async function buildServer(options: ServerOptions = {}) {
+  const tabsDir = path.resolve(options.tabsDir ?? TABS_DIR);
+  const dataDir = path.resolve(options.dataDir ?? DATA_DIR);
+  const trackerFile = path.join(dataDir, 'tracker.json');
+  const plansDir = path.resolve(options.plansDir ?? PLANS_DIR);
+  const planSchemaFile = options.plansDir
+    ? path.join(plansDir, 'plan.schema.json')
+    : PLAN_SCHEMA_FILE;
 
-async function buildServer() {
-  await ensureTabsDir();
+  const ensureLocalTabsDir = async (): Promise<void> => {
+    await fs.mkdir(tabsDir, { recursive: true });
+  };
+
+  await ensureLocalTabsDir();
 
   const app = Fastify({
-    logger: true,
-    bodyLimit: 30 * 1024 * 1024,
+    logger: options.logger ?? true,
+    bodyLimit: GLOBAL_BODY_LIMIT,
   });
 
   await app.register(fastifyStatic, {
@@ -116,7 +144,7 @@ async function buildServer() {
   });
 
   app.get('/api/health', async () => {
-    return { ok: true, tabsDir: TABS_DIR };
+    return { ok: true, tabsDir };
   });
 
   app.get<{ Querystring: { q?: string; artist?: string; song?: string; instrument?: string } }>(
@@ -247,20 +275,23 @@ async function buildServer() {
         targetUrl = validateDownloadUrl(downloadUrl).toString();
       } else {
         const validatedPage = validateDownloadUrl(pageUrl!);
-        if (source === 'gprotab' || validatedPage.hostname.includes('gprotab.net')) {
+        if (source === 'gprotab' || matchesProviderHost(validatedPage.hostname, 'gprotab.net')) {
           targetUrl = await resolveGProTabDownloadUrl(validatedPage.toString());
-        } else if (source === 'gtptabs' || validatedPage.hostname.includes('gtptabs.com')) {
+        } else if (
+          source === 'gtptabs' ||
+          matchesProviderHost(validatedPage.hostname, 'gtptabs.com')
+        ) {
           targetUrl = await resolveGtpTabsDownloadUrl(validatedPage.toString());
         } else if (
           source === 'guitarprotabs' ||
-          validatedPage.hostname.includes('guitarprotabs.org')
+          matchesProviderHost(validatedPage.hostname, 'guitarprotabs.org')
         ) {
           targetUrl = await resolveGuitarProTabsDownloadUrl(validatedPage.toString());
         } else {
           targetUrl = validatedPage.toString();
         }
-        validateDownloadUrl(targetUrl);
       }
+      targetUrl = validateDownloadUrl(targetUrl).toString();
     } catch (err) {
       return reply.code(400).send({
         error: err instanceof Error ? err.message : 'URL de download inválida.',
@@ -268,23 +299,31 @@ async function buildServer() {
     }
 
     try {
-      const res = await fetch(targetUrl, {
+      const { response: res, finalUrl } = await fetchSafeDownload(targetUrl, {
         headers: {
           'User-Agent': USER_AGENT,
           Accept: '*/*',
         },
-        redirect: 'follow',
-        signal: AbortSignal.timeout(20000),
+        maxRedirects: MAX_REDIRECT_HOPS,
+        timeoutMs: 20_000,
       });
 
-      if (res.url) {
-        validateDownloadUrl(res.url);
-      }
-
       if (!res.ok) {
+        await res.body?.cancel().catch(() => {});
         return reply.code(502).send({
           error: `Falha ao baixar arquivo do portal (HTTP ${res.status}).`,
         });
+      }
+
+      const contentLengthHeader = res.headers.get('content-length');
+      if (contentLengthHeader !== null) {
+        const declaredLength = Number(contentLengthHeader);
+        if (Number.isFinite(declaredLength) && declaredLength > MAX_TAB_BYTES) {
+          await res.body?.cancel().catch(() => {});
+          return reply.code(502).send({
+            error: `Arquivo baixado possui tamanho inválido (${declaredLength} bytes).`,
+          });
+        }
       }
 
       const contentType = res.headers.get('content-type');
@@ -309,6 +348,7 @@ async function buildServer() {
         extractValidExtension(dispositionName) ??
         detectExtensionFromBuffer(buffer) ??
         extractValidExtension(fileFormat) ??
+        extractValidExtension(finalUrl) ??
         extractValidExtension(targetUrl) ??
         '.gp5';
 
@@ -318,9 +358,9 @@ async function buildServer() {
           : dispositionName ?? title ?? 'tablatura';
 
       const safeName = sanitizeFilename(baseLabel, resolvedExt);
-      const destPath = resolveSafeTabPath(TABS_DIR, safeName);
+      const destPath = resolveSafeTabPath(tabsDir, safeName);
 
-      await ensureTabsDir();
+      await ensureLocalTabsDir();
       await fs.writeFile(destPath, buffer);
       const stat = await fs.stat(destPath);
 
@@ -334,6 +374,11 @@ async function buildServer() {
 
       return { ok: true, file };
     } catch (err) {
+      if (err instanceof UnsafeDownloadUrlError) {
+        return reply.code(400).send({
+          error: err.message,
+        });
+      }
       request.log.error(err);
       return reply.code(502).send({
         error: err instanceof Error ? err.message : 'Erro ao baixar tablatura.',
@@ -342,8 +387,8 @@ async function buildServer() {
   });
 
   app.get('/api/library', async () => {
-    await ensureTabsDir();
-    const entries = await fs.readdir(TABS_DIR, { withFileTypes: true });
+    await ensureLocalTabsDir();
+    const entries = await fs.readdir(tabsDir, { withFileTypes: true });
     const files: LibraryFile[] = [];
 
     for (const entry of entries) {
@@ -351,7 +396,7 @@ async function buildServer() {
       const ext = path.extname(entry.name).toLowerCase();
       if (!ALLOWED_EXTENSIONS.has(ext)) continue;
 
-      const fullPath = path.join(TABS_DIR, entry.name);
+      const fullPath = path.join(tabsDir, entry.name);
       const stat = await fs.stat(fullPath);
       files.push({
         name: entry.name,
@@ -365,7 +410,7 @@ async function buildServer() {
     files.sort((a, b) => b.modifiedAt.localeCompare(a.modifiedAt));
 
     return {
-      tabsDir: TABS_DIR,
+      tabsDir,
       files,
     };
   });
@@ -375,7 +420,7 @@ async function buildServer() {
     let safePath: string;
 
     try {
-      safePath = resolveSafeTabPath(TABS_DIR, filename);
+      safePath = resolveSafeTabPath(tabsDir, filename);
     } catch (err) {
       return reply.code(400).send({
         error: err instanceof Error ? err.message : 'Nome de arquivo inválido.',
@@ -412,7 +457,7 @@ async function buildServer() {
       let safePath: string;
 
       try {
-        safePath = resolveSafeTabPath(TABS_DIR, filename);
+        safePath = resolveSafeTabPath(tabsDir, filename);
       } catch (err) {
         return reply.code(400).send({
           error: err instanceof Error ? err.message : 'Nome de arquivo inválido.',
@@ -429,7 +474,7 @@ async function buildServer() {
 
       try {
         await fs.unlink(safePath);
-        await unlinkFilenameFromTracker(TRACKER_FILE, filename);
+        await unlinkFilenameFromTracker(trackerFile, filename);
         return {
           ok: true,
           deleted: filename,
@@ -445,11 +490,11 @@ async function buildServer() {
 
   app.post('/api/library/open-folder', async (request, reply) => {
     try {
-      await ensureTabsDir();
-      await openFolderInOS(TABS_DIR);
+      await ensureLocalTabsDir();
+      await openFolderInOS(tabsDir);
       return {
         ok: true,
-        tabsDir: TABS_DIR,
+        tabsDir,
       };
     } catch (err) {
       request.log.error(err);
@@ -459,86 +504,90 @@ async function buildServer() {
     }
   });
 
-  app.post<{ Body: UploadBody }>('/api/library/upload', async (request, reply) => {
-    const filename = (request.body?.filename ?? '').trim();
-    const contentBase64 = (request.body?.contentBase64 ?? '').trim();
-    const linkSongId = (request.body?.linkSongId ?? '').trim();
+  app.post<{ Body: UploadBody }>(
+    '/api/library/upload',
+    { bodyLimit: UPLOAD_BODY_LIMIT },
+    async (request, reply) => {
+      const filename = (request.body?.filename ?? '').trim();
+      const contentBase64 = (request.body?.contentBase64 ?? '').trim();
+      const linkSongId = (request.body?.linkSongId ?? '').trim();
 
-    if (!filename || !contentBase64) {
-      return reply.code(400).send({
-        error: 'Informe filename e contentBase64 para importar a tablatura.',
-      });
-    }
-
-    const buffer = Buffer.from(contentBase64, 'base64');
-    if (buffer.length < MIN_TAB_BYTES || buffer.length > MAX_TAB_BYTES) {
-      return reply.code(400).send({
-        error: `Tamanho de arquivo inválido (${buffer.length} bytes).`,
-      });
-    }
-
-    if (isProbablyHtml(buffer, null)) {
-      return reply.code(400).send({
-        error: 'O arquivo enviado parece ser HTML em vez de um binário Guitar Pro.',
-      });
-    }
-
-    const resolvedExt =
-      extractValidExtension(filename) ?? detectExtensionFromBuffer(buffer);
-    if (!resolvedExt) {
-      return reply.code(400).send({
-        error:
-          'Arquivo não parece ser uma tablatura Guitar Pro válida (.gp, .gp3, .gp4, .gp5, .gpx).',
-      });
-    }
-
-    const safeName = sanitizeFilename(filename, resolvedExt);
-    let destPath: string;
-    try {
-      destPath = resolveSafeTabPath(TABS_DIR, safeName);
-    } catch (err) {
-      return reply.code(400).send({
-        error: err instanceof Error ? err.message : 'Nome de arquivo inválido.',
-      });
-    }
-
-    try {
-      await ensureTabsDir();
-      await fs.writeFile(destPath, buffer);
-      const stat = await fs.stat(destPath);
-
-      let linkedId: string | null = null;
-      if (linkSongId && PLAN_SLUG_REGEX.test(linkSongId)) {
-        const tracker = await loadTrackerState(TRACKER_FILE);
-        tracker.linkedTabs[linkSongId] = safeName;
-        await saveTrackerState(TRACKER_FILE, tracker);
-        linkedId = linkSongId;
+      if (!filename || !contentBase64) {
+        return reply.code(400).send({
+          error: 'Informe filename e contentBase64 para importar a tablatura.',
+        });
       }
 
-      const file: LibraryFile = {
-        name: safeName,
-        size: stat.size,
-        ext: path.extname(safeName).toLowerCase(),
-        modifiedAt: stat.mtime.toISOString(),
-        kind: 'tab',
-      };
+      const buffer = Buffer.from(contentBase64, 'base64');
+      if (buffer.length < MIN_TAB_BYTES || buffer.length > MAX_TAB_BYTES) {
+        return reply.code(400).send({
+          error: `Tamanho de arquivo inválido (${buffer.length} bytes).`,
+        });
+      }
 
-      return {
-        ok: true,
-        file,
-        linkedSongId: linkedId,
-      };
-    } catch (err) {
-      request.log.error(err);
-      return reply.code(500).send({
-        error: err instanceof Error ? err.message : 'Erro ao salvar tablatura importada.',
-      });
+      if (isProbablyHtml(buffer, null)) {
+        return reply.code(400).send({
+          error: 'O arquivo enviado parece ser HTML em vez de um binário Guitar Pro.',
+        });
+      }
+
+      const resolvedExt =
+        extractValidExtension(filename) ?? detectExtensionFromBuffer(buffer);
+      if (!resolvedExt) {
+        return reply.code(400).send({
+          error:
+            'Arquivo não parece ser uma tablatura Guitar Pro válida (.gp, .gp3, .gp4, .gp5, .gpx).',
+        });
+      }
+
+      const safeName = sanitizeFilename(filename, resolvedExt);
+      let destPath: string;
+      try {
+        destPath = resolveSafeTabPath(tabsDir, safeName);
+      } catch (err) {
+        return reply.code(400).send({
+          error: err instanceof Error ? err.message : 'Nome de arquivo inválido.',
+        });
+      }
+
+      try {
+        await ensureLocalTabsDir();
+        await fs.writeFile(destPath, buffer);
+        const stat = await fs.stat(destPath);
+
+        let linkedId: string | null = null;
+        if (linkSongId && PLAN_SLUG_REGEX.test(linkSongId)) {
+          const tracker = await loadTrackerState(trackerFile);
+          tracker.linkedTabs[linkSongId] = safeName;
+          await saveTrackerState(trackerFile, tracker);
+          linkedId = linkSongId;
+        }
+
+        const file: LibraryFile = {
+          name: safeName,
+          size: stat.size,
+          ext: path.extname(safeName).toLowerCase(),
+          modifiedAt: stat.mtime.toISOString(),
+          kind: 'tab',
+        };
+
+        return {
+          ok: true,
+          file,
+          linkedSongId: linkedId,
+        };
+      } catch (err) {
+        request.log.error(err);
+        return reply.code(500).send({
+          error: err instanceof Error ? err.message : 'Erro ao salvar tablatura importada.',
+        });
+      }
     }
-  });
+  );
 
   app.get('/api/tracker', async (request, reply) => {
     try {
-      return await loadTrackerState(TRACKER_FILE);
+      return await loadTrackerState(trackerFile);
     } catch (err) {
       request.log.error(err);
       return reply.code(500).send({
@@ -549,7 +598,7 @@ async function buildServer() {
 
   app.put('/api/tracker', async (request, reply) => {
     try {
-      const state = await saveTrackerState(TRACKER_FILE, request.body);
+      const state = await saveTrackerState(trackerFile, request.body);
       return {
         ok: true,
         state,
@@ -564,9 +613,9 @@ async function buildServer() {
 
   app.get('/api/plans', async (request, reply) => {
     try {
-      const { plans, errors } = await loadAllPlans(PLANS_DIR);
+      const { plans, errors } = await loadAllPlans(plansDir);
       return {
-        plansDir: PLANS_DIR,
+        plansDir,
         plans,
         errors,
       };
@@ -580,7 +629,7 @@ async function buildServer() {
 
   app.get('/api/plans/schema', async (request, reply) => {
     try {
-      const schemaText = await fs.readFile(PLAN_SCHEMA_FILE, 'utf8');
+      const schemaText = await fs.readFile(planSchemaFile, 'utf8');
       return reply.type('application/schema+json; charset=utf-8').send(schemaText);
     } catch (err) {
       const code = (err as NodeJS.ErrnoException)?.code;
@@ -594,7 +643,7 @@ async function buildServer() {
 
   app.post('/api/plans', async (request, reply) => {
     try {
-      const plan = await savePlanFile(PLANS_DIR, request.body);
+      const plan = await savePlanFile(plansDir, request.body);
       return {
         ok: true,
         plan,
@@ -609,7 +658,7 @@ async function buildServer() {
   app.delete<{ Params: { id: string } }>('/api/plans/:id', async (request, reply) => {
     const planId = request.params?.id ?? '';
     try {
-      const removed = await deletePlanFile(PLANS_DIR, planId);
+      const removed = await deletePlanFile(plansDir, planId);
       if (!removed) {
         return reply.code(404).send({
           error: `Plano "${planId}" não encontrado em ./plans/.`,
@@ -630,24 +679,30 @@ async function buildServer() {
   return app;
 }
 
-const port = Number(process.env.PORT ?? 3000);
-const host = '127.0.0.1';
+const isDirectRun =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(__filename);
 
-const app = await buildServer();
+if (isDirectRun) {
+  const port = Number(process.env.PORT ?? 3000);
+  const host = DEFAULT_HOST;
 
-const shutdown = async () => {
-  await app.close();
-  process.exit(0);
-};
+  const app = await buildServer();
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+  const shutdown = async () => {
+    await app.close();
+    process.exit(0);
+  };
 
-try {
-  await app.listen({ port, host });
-  console.log(`Tab Finder rodando em http://${host}:${port}`);
-  console.log(`Pasta de tabs local: ${TABS_DIR}`);
-} catch (err) {
-  app.log.error(err);
-  process.exit(1);
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+
+  try {
+    await app.listen({ port, host });
+    console.log(`Tab Finder rodando em http://${host}:${port}`);
+    console.log(`Pasta de tabs local: ${TABS_DIR}`);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
 }
