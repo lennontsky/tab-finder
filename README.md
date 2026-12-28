@@ -1,169 +1,52 @@
 # Tab Finder
 
-> **Idioma:** **Português (BR)** | [English](./README.en.md)
+🇧🇷 Português (BR) | [🇺🇸 English](./README.en.md)
 
-Ferramenta web 100% local para gerenciar suas **Trilhas de Estudos Musicais** (em JSON desacoplado), buscar e baixar tablaturas de Guitar Pro (`.gp`, `.gp3`, `.gp4`, `.gp5`, `.gpx`) e abrir tudo diretamente no **TuxGuitar**.
+Eu construí o Tab Finder para organizar minhas trilhas de estudo musical em arquivos JSON locais, buscar e baixar tablaturas Guitar Pro (`.gp*`) em vários sites ao mesmo tempo e abrir tudo direto no TuxGuitar. Ele roda 100% local na minha máquina, sem conta, sem nuvem e sem precisar ficar caçando arquivo espalhado no navegador.
 
----
+### O que tem no app
 
-## Visões e Recursos
+- **Trilhas de estudo em JSON:** planos desacoplados em `./plans/*.json` validados pelo [`plans/plan.schema.json`](plans/plan.schema.json) — dá para editar na mão ou pedir para um agente gerar e importar pela tela (com botão para copiar o schema).
+- **Busca paralela por instrumento:** consulta GuitarProTabs, GtpTabs, GProTab e Songsterr ao mesmo tempo (`Promise.allSettled`), priorizando arquivos `.gp*` baixáveis e filtrando por instrumento (baixo, guitarra, violão, ukulele, bateria, teclado e vocal).
+- **Progresso e biblioteca local (`./tabs/`):** acompanha status (`A estudar`, `Praticando`, `Dominada`), velocidade de treino (`60%`–`100%`), notas e favoritos; faz export/import de backup em `./data/tracker.json`, upload local de `.gp*` e abre direto no **TuxGuitar** (Windows, macOS e Linux).
 
-1. **Início (Home):**
-   - Progresso geral e resumo dinâmico de todos os planos carregados de `./plans/*.json`.
-   - Painel **Estudando Agora** com atalhos diretos para abrir as tabs no TuxGuitar ou buscar online.
-   - Painel **Tabs Recentes** listando os últimos arquivos baixados em `./tabs/`.
-   - Busca rápida de tablaturas.
-2. **Trilha de Estudos:**
-   - Planos carregados dinamicamente de `./plans/*.json` + suporte a músicas personalizadas.
-   - Controle de status (`A estudar`, `Praticando`, `Dominada`), velocidade de treino (`60%`, `75%`, `85%`, `100%`), notas pessoais e dicas por plano.
-   - Integração direta com `./tabs/`: detecta automaticamente tablaturas já baixadas ou permite vincular qualquer arquivo local para abrir direto no **TuxGuitar**, ou disparar **Buscar & Baixar .gp** já vinculando o download à música.
-   - Persistência automática do progresso e vínculos em `./data/tracker.json` (ignorado no Git) + Exportar/Importar JSON compatível com backups anteriores.
-3. **Buscar Tabs:**
-   - Busca paralela (`Promise.allSettled`) em **GuitarProTabs (`guitarprotabs.org`)**, **GtpTabs (`gtptabs.com`)**, **GProTab (`gprotab.net`)** e **Songsterr (`songsterr.com`)**.
-   - Prioriza sempre arquivos `.gp*` baixáveis para o TuxGuitar no topo dos resultados e pelo instrumento desejado.
-   - **Filtro por Instrumento (chips com contador):** *Todos*, *Baixo*, *Guitarra*, *Violão*, *Ukulele*, *Bateria*, *Teclado* e *Vocal*, pré-selecionado automaticamente de acordo com o plano da Trilha (com toggles para *"Somente baixáveis"* e *"Incluir faixas não listadas"*).
-   - Após baixar um `.gp*` (ou importar um arquivo do computador via **Importar .gp**), o próprio card já exibe o botão direto **Abrir no TuxGuitar**.
-4. **Minha Biblioteca (`./tabs/`):**
-   - Contador dinâmico na aba, filtro instantâneo e ordenação (*Mais recentes* / *Nome A–Z*).
-   - Exibe qual música da Trilha está vinculada a cada arquivo.
-   - Botões para **Abrir no TuxGuitar**, **Excluir** e **Abrir pasta `./tabs`**.
+## Como funciona
 
----
+- **Stack:** Node.js 20+, TypeScript, Fastify 5, Cheerio, suíte unitária em Vitest (4 arquivos, 43 testes) e front-end leve em HTML/JS + Tailwind.
+- **Hardening local:** roda apenas em `127.0.0.1`, protege nomes de arquivo contra *path traversal* ([`src/utils/files.ts`](src/utils/files.ts)), restringe downloads e redirects a domínios HTTPS permitidos (anti-SSRF), escapa dados externos na UI contra XSS e abre o TuxGuitar com `spawn` sem shell ([`src/utils/open-tuxguitar.ts`](src/utils/open-tuxguitar.ts)).
+- **Endpoints principais:**
+  - `/api/plans` e `/api/plans/schema` — lista, valida, importa e remove planos em `./plans/*.json`.
+  - `/api/tracker` — lê e salva progresso, notas, favoritos e vínculos em `./data/tracker.json`.
+  - `/api/search` e `/api/download` — busca paralela nos portais e download validado de `.gp*` para `./tabs/`.
+  - `/api/library` e `/api/open` — gerencia arquivos em `./tabs/` (listagem, upload, exclusão, abrir pasta) e abre no TuxGuitar.
 
-## Como Criar Novos Planos com Outros Agentes
+## Como rodar
 
-Os planos ficam 100% desacoplados em `./plans/*.json` seguindo o esquema oficial [`plans/plan.schema.json`](plans/plan.schema.json):
-
-- **Via diretório:** peça para outro agente gerar um JSON seguindo `plans/plan.schema.json`, salve como `./plans/meu-plano.json` e clique em **↻ Recarregar planos** na interface.
-- **Via interface web:** clique em **+ Importar Plano**, copie o JSON Schema com **Copiar JSON Schema para agente**, cole o JSON gerado e salve — o servidor valida e grava automaticamente em `./plans/`.
-
-Campos principais de um plano:
-
-```json
-{
-  "$schema": "./plan.schema.json",
-  "id": "rhcp-slap-baixo",
-  "name": "Red Hot Chili Peppers",
-  "instrument": "Baixo",
-  "accent": "emerald",
-  "searchArtist": "Red Hot Chili Peppers",
-  "externalLinks": ["songsterr", "ultimate-guitar"],
-  "levels": {
-    "1": "Nível 1: Groove e Ghost Notes"
-  },
-  "songs": [
-    {
-      "id": "rhcp-1",
-      "level": 1,
-      "title": "Californication",
-      "metaLabel": "Álbum",
-      "meta": "Californication",
-      "training": "Fraseado melódico e controle de dinâmica."
-    }
-  ]
-}
-```
-
----
-
-## Estrutura do Projeto
-
-```text
-tab-finder/
-├── package.json
-├── pnpm-workspace.yaml
-├── tsconfig.json
-├── .gitignore
-├── README.md
-├── plans/                     # Planos de estudo desacoplados (*.json)
-│   ├── plan.schema.json       # JSON Schema oficial para agentes e validação
-│   ├── beatles-baixo.json
-│   ├── top-baixo.json
-│   └── ukulele-classicos.json
-├── data/                      # Progresso e vínculos da trilha (tracker.json, ignorado no Git)
-├── tabs/                      # Arquivos .gp* baixados localmente (ignorado no Git)
-├── public/
-│   ├── index.html             # Interface unificada (Tailwind dark mode)
-│   └── js/
-│       └── app.js             # Lógica da interface, auto-match e persistência
-└── src/
-    ├── server.ts              # Servidor Fastify (API REST + arquivos estáticos)
-    ├── providers/
-    │   ├── types.ts
-    │   ├── guitarprotabs.ts
-    │   ├── gtptabs.ts
-    │   ├── gprotab.ts
-    │   └── songsterr.ts
-    └── utils/
-        ├── files.ts           # Sanitização, detecção de extensão e proteção contra path traversal
-        ├── instruments.ts     # Classificação normalizada de faixas por instrumento
-        ├── open-tuxguitar.ts  # Abertura no TuxGuitar e no gerenciador de arquivos do SO
-        ├── plans-store.ts     # Leitura/validação/gravação de ./plans/*.json
-        └── tracker-store.ts   # Leitura/escrita segura de ./data/tracker.json
-```
-
----
-
-## Como Rodar Localmente
-
-### Pré-requisitos
-
-- **Node.js** `>= 20`
-- **pnpm** `>= 10`
-- **TuxGuitar** instalado para abrir as tablaturas localmente
-
-### Instalação e Execução
+Pré-requisitos: Node.js >= 20, `pnpm` >= 10 e [TuxGuitar](https://www.tuxguitar.app/).
 
 ```bash
+git clone https://github.com/lennontsky/tab-finder.git
+cd tab-finder
 pnpm install
-pnpm dev
+pnpm dev            # abre em http://127.0.0.1:3000
 ```
 
-Acesse no navegador: **http://127.0.0.1:3000**
-
-Para build de produção e checagem de tipos:
-
-```bash
-pnpm typecheck
-pnpm build
-pnpm start
-```
-
----
-
-## Configuração com o TuxGuitar
-
-1. Ao clicar em **Abrir no TuxGuitar**, o servidor procura o executável nesta ordem:
-   - Variável de ambiente `TUXGUITAR_PATH` (caso esteja instalado em um caminho personalizado);
-   - Caminhos padrão de instalação do sistema (Windows, macOS e Linux) ou comando `tuxguitar` no `PATH`;
-   - Fallback para o manipulador padrão do sistema operacional (`Start-Process` no Windows, `open` no macOS, `xdg-open` no Linux).
-2. Exemplo definindo caminho manual no PowerShell (Windows):
+Se o executável do TuxGuitar não estiver no caminho padrão do sistema, defina `TUXGUITAR_PATH` antes de iniciar (exemplo no PowerShell):
 
 ```powershell
 $env:TUXGUITAR_PATH = "C:\Program Files\tuxguitar\tuxguitar.exe"
 pnpm dev
 ```
 
----
+Atalhos de validação e produção: `pnpm typecheck`, `pnpm build`, `pnpm test`, `pnpm start`.
 
-## API REST
+## Roadmap
 
-- `GET /api/plans` — Lista e valida todos os planos em `./plans/*.json`.
-- `GET /api/plans/schema` — Retorna o JSON Schema oficial (`plans/plan.schema.json`).
-- `POST /api/plans` — Valida e salva um novo plano JSON em `./plans/`.
-- `DELETE /api/plans/:id` — Remove um plano de `./plans/` pelo `id`.
-- `GET /api/tracker` e `PUT /api/tracker` — Carrega e persiste o progresso da trilha em `./data/tracker.json`.
-- `GET /api/search?q=<termo>&artist=<opcional>&song=<opcional>&instrument=<opcional>` — Busca nos portais configurados e retorna resultados unificados priorizando arquivos `.gp*` baixáveis para o TuxGuitar e correspondência com o instrumento selecionado (`bass`, `guitar`, `acoustic`, `ukulele`, `drums`, `keys`, `vocals`, `strings`).
-- `POST /api/download` — Baixa o binário `.gp*` para `./tabs/`.
-- `GET /api/library` — Lista os arquivos salvos em `./tabs/`.
-- `POST /api/library/upload` — Importa um arquivo `.gp*` local (base64) para `./tabs/` com vínculo opcional na trilha.
-- `POST /api/open` — Valida o nome do arquivo contra *path traversal* e abre no TuxGuitar.
-- `DELETE /api/library/:filename` — Remove um arquivo de `./tabs/` e limpa vínculos órfãos na trilha.
-- `POST /api/library/open-folder` — Abre a pasta `./tabs/` no gerenciador de arquivos do sistema.
+- Preview de partitura/tablatura e playback MIDI direto no navegador com alphaTab antes de baixar.
+- Adapter opcional do Ultimate Guitar com Playwright para buscar e baixar tabs via navegador headless.
 
----
+## Outros projetos
 
-## Roadmap — Fase 2
-
-- **Preview no navegador com alphaTab:** renderizar partitura/tablatura e playback MIDI diretamente na interface web antes mesmo de baixar.
-- **Adapter do Ultimate Guitar com Playwright:** suporte automatizado opcional para consultar e baixar tablaturas do Ultimate Guitar em navegador headless.
+- [`health-tracker`](https://github.com/lennontsky/health-tracker) — app familiar local-first para saúde, rotina e casa no servidor doméstico.
+- [`finance-tracker`](https://github.com/lennontsky/finance-tracker) — controle financeiro self-hosted que nasceu como spin-off do `health-tracker`.
+- [`homelab-bot`](https://github.com/lennontsky/homelab-bot) — bot do servidor doméstico para monitoramento, alertas e comandos no homelab.
